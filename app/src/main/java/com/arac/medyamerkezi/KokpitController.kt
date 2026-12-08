@@ -1,8 +1,11 @@
 package com.arac.medyamerkezi
 
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.View
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -10,45 +13,107 @@ import android.webkit.WebViewClient
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.net.HttpURLConnection
+import java.net.URL
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
+@OptIn(UnstableApi::class)
 class KokpitController(private val context: Context, private val rootView: View) {
 
-    private val panelHome = rootView.findViewById(R.id.panelHome) as ScrollView
-    private val panelWeb = rootView.findViewById(R.id.panelWeb) as LinearLayout
-    private val panelIptv = rootView.findViewById(R.id.panelIptv) as LinearLayout
-    private val panelApps = rootView.findViewById(R.id.panelApps) as LinearLayout
-    private val panelSettings = rootView.findViewById(R.id.panelSettings) as ScrollView
+    data class PlaylistItem(val name: String, val url: String)
+    data class ChannelItem(val name: String, val url: String)
 
-    private val txtTopTitle = rootView.findViewById(R.id.txtTopTitle) as TextView
+    // Sol Menü
+    private val sidebarContainer = rootView.findViewById(R.id.sidebarContainer) as LinearLayout
+    private val sidebarDivider = rootView.findViewById(R.id.sidebarDivider) as View
+    private val txtClock = rootView.findViewById(R.id.txtClock) as TextView
+    private val navKokpit = rootView.findViewById(R.id.navKokpit) as Button
+    private val navTv = rootView.findViewById(R.id.navTv) as Button
+    private val navYoutube = rootView.findViewById(R.id.navYoutube) as Button
+    private val navChrome = rootView.findViewById(R.id.navChrome) as Button
+    private val navSettings = rootView.findViewById(R.id.navSettings) as Button
+
+    // Paneller
+    private val panelTv = rootView.findViewById(R.id.panelTv) as LinearLayout
+    private val panelWeb = rootView.findViewById(R.id.panelWeb) as LinearLayout
+    private val panelSettings = rootView.findViewById(R.id.panelSettings) as LinearLayout
+
+    // TV Bileşenleri
+    private val tvTopBar = rootView.findViewById(R.id.tvTopBar) as LinearLayout
+    private val playlistScroll = rootView.findViewById(R.id.playlistScroll) as HorizontalScrollView
+    private val playlistChipsContainer = rootView.findViewById(R.id.playlistChipsContainer) as LinearLayout
+    private val channelListPanel = rootView.findViewById(R.id.channelListPanel) as LinearLayout
+    private val playerBottomBar = rootView.findViewById(R.id.playerBottomBar) as LinearLayout
+    private val editChannelSearch = rootView.findViewById(R.id.editChannelSearch) as EditText
+    private val listIptvChannels = rootView.findViewById(R.id.listIptvChannels) as ListView
+    private val playerView = rootView.findViewById(R.id.playerView) as PlayerView
+    private val txtNowPlaying = rootView.findViewById(R.id.txtNowPlaying) as TextView
+    private val btnResizeMode = rootView.findViewById(R.id.btnResizeMode) as Button
+    private val btnFullscreen = rootView.findViewById(R.id.btnFullscreen) as Button
+    private val btnExitFullscreen = rootView.findViewById(R.id.btnExitFullscreen) as Button
+
+    // Web Bileşenleri
     private val browserBar = rootView.findViewById(R.id.browserBar) as LinearLayout
     private val editWebUrl = rootView.findViewById(R.id.editWebUrl) as EditText
     private val webView = rootView.findViewById(R.id.webView) as WebView
-    private val listIptvChannels = rootView.findViewById(R.id.listIptvChannels) as ListView
-    private val playerView = rootView.findViewById(R.id.playerView) as PlayerView
-    private val listInstalledApps = rootView.findViewById(R.id.listInstalledApps) as ListView
-    private val listSettingsChannels = rootView.findViewById(R.id.listSettingsChannels) as ListView
 
+    // Ayarlar Bileşenleri
+    private val tabM3u = rootView.findViewById(R.id.tabM3u) as Button
+    private val tabXtream = rootView.findViewById(R.id.tabXtream) as Button
+    private val tabGeneral = rootView.findViewById(R.id.tabGeneral) as Button
+    private val secM3u = rootView.findViewById(R.id.secM3u) as LinearLayout
+    private val secXtream = rootView.findViewById(R.id.secXtream) as ScrollView
+    private val secGeneral = rootView.findViewById(R.id.secGeneral) as LinearLayout
+
+    private val editM3uName = rootView.findViewById(R.id.editM3uName) as EditText
+    private val editM3uUrl = rootView.findViewById(R.id.editM3uUrl) as EditText
+    private val listSettingsPlaylists = rootView.findViewById(R.id.listSettingsPlaylists) as ListView
+
+    private val editXtreamName = rootView.findViewById(R.id.editXtreamName) as EditText
+    private val editXtreamServer = rootView.findViewById(R.id.editXtreamServer) as EditText
+    private val editXtreamUser = rootView.findViewById(R.id.editXtreamUser) as EditText
+    private val editXtreamPass = rootView.findViewById(R.id.editXtreamPass) as EditText
     private val editKokpitUrl = rootView.findViewById(R.id.editKokpitUrl) as EditText
-    private val editChannelName = rootView.findViewById(R.id.editChannelName) as EditText
-    private val editChannelUrl = rootView.findViewById(R.id.editChannelUrl) as EditText
 
     private var exoPlayer: ExoPlayer? = null
-    private val channelNames = mutableListOf<String>()
-    private val channelUrls = mutableListOf<String>()
-    private val appLabels = mutableListOf<String>()
-    private val appPackages = mutableListOf<String>()
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val playlists = mutableListOf<PlaylistItem>()
+    private val allChannels = mutableListOf<ChannelItem>()
+    private val filteredChannels = mutableListOf<ChannelItem>()
+    private var currentChannelIndex = -1
+    private var currentPlaylistIndex = 0
+    private var isFullscreen = false
+    private var resizeModeState = 0 // 0: Sığdır, 1: Doldur, 2: Yakınlaştır
+
+    private val clockRunnable = object : Runnable {
+        override fun run() {
+            val sdf = SimpleDateFormat("HH:mm", Locale.getDefault())
+            txtClock.text = sdf.format(Date())
+            mainHandler.postDelayed(this, 15000)
+        }
+    }
 
     fun setup() {
+        mainHandler.post(clockRunnable)
+
         // WebView Ayarları
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
@@ -56,51 +121,95 @@ class KokpitController(private val context: Context, private val rootView: View)
         webView.webViewClient = WebViewClient()
         webView.webChromeClient = WebChromeClient()
 
-        // Üst Çubuk Butonları
-        (rootView.findViewById(R.id.btnTopHome) as Button).setOnClickListener { showHome() }
-        (rootView.findViewById(R.id.btnTopSettings) as Button).setOnClickListener { showSettings() }
-        (rootView.findViewById(R.id.btnTopBack) as Button).setOnClickListener {
-            if (panelWeb.visibility == View.VISIBLE && webView.canGoBack()) {
-                webView.goBack()
-            } else {
-                showHome()
-            }
-        }
-
-        // TV Box 3D Kart Butonları
-        (rootView.findViewById(R.id.cardKokpit) as Button).setOnClickListener {
+        // Sol Menü Tıklamaları
+        navKokpit.setOnClickListener {
+            highlightNav(navKokpit)
             val prefs = context.getSharedPreferences("AracMedyaAyarlar", Context.MODE_PRIVATE)
             val url = prefs.getString("kokpit_url", "https://veloce-auto.ai.studio") ?: "https://veloce-auto.ai.studio"
-            openWeb("Özel Kokpit", url, false)
+            openWeb(url, false)
         }
 
-        (rootView.findViewById(R.id.cardYoutube) as Button).setOnClickListener {
-            openWeb("YouTube", "https://m.youtube.com", false)
+        navTv.setOnClickListener {
+            highlightNav(navTv)
+            showTvPanel()
         }
 
-        (rootView.findViewById(R.id.cardIptv) as Button).setOnClickListener {
-            showIptv()
+        navYoutube.setOnClickListener {
+            highlightNav(navYoutube)
+            openWeb("https://m.youtube.com", false)
         }
 
-        (rootView.findViewById(R.id.cardNetflix) as Button).setOnClickListener {
-            val launchIntent = context.packageManager.getLaunchIntentForPackage("com.netflix.mediaclient")
-            if (launchIntent != null) {
-                launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                context.startActivity(launchIntent)
-            } else {
-                openWeb("Netflix", "https://www.netflix.com", false)
+        navChrome.setOnClickListener {
+            highlightNav(navChrome)
+            openWeb("https://www.google.com", true)
+        }
+
+        navSettings.setOnClickListener {
+            highlightNav(navSettings)
+            showSettingsPanel()
+        }
+
+        // TV Üst Butonları
+        (rootView.findViewById(R.id.btnQuickAddIptv) as Button).setOnClickListener {
+            highlightNav(navSettings)
+            showSettingsPanel()
+        }
+
+        btnResizeMode.setOnClickListener {
+            resizeModeState = (resizeModeState + 1) % 3
+            when (resizeModeState) {
+                0 -> {
+                    playerView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                    btnResizeMode.text = "📐 Sığdır"
+                }
+                1 -> {
+                    playerView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
+                    btnResizeMode.text = "📐 Doldur"
+                }
+                else -> {
+                    playerView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                    btnResizeMode.text = "📐 Yakınlaştır"
+                }
             }
         }
 
-        (rootView.findViewById(R.id.cardBrowser) as Button).setOnClickListener {
-            openWeb("Google / Web", "https://www.google.com", true)
+        btnFullscreen.setOnClickListener { toggleFullscreen(true) }
+        btnExitFullscreen.setOnClickListener { toggleFullscreen(false) }
+
+        // Önceki / Sonraki Kanal
+        (rootView.findViewById(R.id.btnPrevChannel) as Button).setOnClickListener {
+            if (filteredChannels.isNotEmpty()) {
+                val prev = if (currentChannelIndex > 0) currentChannelIndex - 1 else filteredChannels.size - 1
+                playChannelAt(prev)
+            }
         }
 
-        (rootView.findViewById(R.id.cardApps) as Button).setOnClickListener {
-            showApps()
+        (rootView.findViewById(R.id.btnNextChannel) as Button).setOnClickListener {
+            if (filteredChannels.isNotEmpty()) {
+                val next = (currentChannelIndex + 1) % filteredChannels.size
+                playChannelAt(next)
+            }
         }
 
-        // Web Adres Çubuğu Git
+        // Kanal Arama
+        editChannelSearch.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                filterChannels(s?.toString() ?: "")
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+
+        // Kanal Seçimi
+        listIptvChannels.setOnItemClickListener { _, _, position, _ ->
+            playChannelAt(position)
+        }
+
+        // Web Tarayıcı Butonları
+        (rootView.findViewById(R.id.btnWebBack) as Button).setOnClickListener {
+            if (webView.canGoBack()) webView.goBack()
+        }
+
         (rootView.findViewById(R.id.btnWebGo) as Button).setOnClickListener {
             val query = editWebUrl.text.toString().trim()
             if (query.isNotEmpty()) {
@@ -113,18 +222,63 @@ class KokpitController(private val context: Context, private val rootView: View)
             }
         }
 
-        // Play Store Aç Butonu
-        (rootView.findViewById(R.id.btnOpenPlayStore) as Button).setOnClickListener {
-            val playIntent = context.packageManager.getLaunchIntentForPackage("com.android.vending")
-            if (playIntent != null) {
-                playIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                context.startActivity(playIntent)
+        // Ayarlar Sekmeleri
+        tabM3u.setOnClickListener { showSettingsTab(0) }
+        tabXtream.setOnClickListener { showSettingsTab(1) }
+        tabGeneral.setOnClickListener { showSettingsTab(2) }
+
+        // Yeni M3U Listesi Ekle
+        (rootView.findViewById(R.id.btnAddM3u) as Button).setOnClickListener {
+            val name = editM3uName.text.toString().trim()
+            val url = editM3uUrl.text.toString().trim()
+            if (name.isNotEmpty() && url.isNotEmpty()) {
+                playlists.add(PlaylistItem(name, url))
+                savePlaylists()
+                refreshSettingsPlaylistList()
+                editM3uName.text.clear()
+                editM3uUrl.text.clear()
+                Toast.makeText(context, "$name listesi eklendi!", Toast.LENGTH_SHORT).show()
             } else {
-                Toast.makeText(context, "Play Store bulunamadı.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Liste adı ve M3U linkini girin.", Toast.LENGTH_SHORT).show()
             }
         }
 
-        // Ayarlar Kaydet Butonları
+        // Xtream Codes Hesabı Ekle
+        (rootView.findViewById(R.id.btnAddXtream) as Button).setOnClickListener {
+            val name = editXtreamName.text.toString().trim().ifEmpty { "Xtream IPTV" }
+            var server = editXtreamServer.text.toString().trim()
+            val user = editXtreamUser.text.toString().trim()
+            val pass = editXtreamPass.text.toString().trim()
+
+            if (server.isEmpty() || user.isEmpty() || pass.isEmpty()) {
+                Toast.makeText(context, "Sunucu, kullanıcı adı ve şifre zorunludur.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            if (!server.startsWith("http")) server = "http://$server"
+            server = server.trimEnd('/')
+
+            val xtreamM3uUrl = "$server/get.php?username=${Uri.encode(user)}&password=${Uri.encode(pass)}&type=m3u_plus&output=m3u8"
+            playlists.add(PlaylistItem("🔑 $name", xtreamM3uUrl))
+            savePlaylists()
+            refreshSettingsPlaylistList()
+            editXtreamName.text.clear()
+            editXtreamServer.text.clear()
+            editXtreamUser.text.clear()
+            editXtreamPass.text.clear()
+            Toast.makeText(context, "$name eklendi! Canlı TV'den izleyebilirsiniz.", Toast.LENGTH_LONG).show()
+        }
+
+        // Ayarlardan Liste Silme
+        listSettingsPlaylists.setOnItemClickListener { _, _, position, _ ->
+            if (position in playlists.indices) {
+                val removed = playlists.removeAt(position)
+                savePlaylists()
+                refreshSettingsPlaylistList()
+                Toast.makeText(context, "${removed.name} silindi.", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        // Özel Kokpit Linki Kaydet
         (rootView.findViewById(R.id.btnSaveKokpit) as Button).setOnClickListener {
             val url = editKokpitUrl.text.toString().trim()
             if (url.isNotEmpty()) {
@@ -134,173 +288,248 @@ class KokpitController(private val context: Context, private val rootView: View)
             }
         }
 
-        (rootView.findViewById(R.id.btnAddChannel) as Button).setOnClickListener {
-            val name = editChannelName.text.toString().trim()
-            val url = editChannelUrl.text.toString().trim()
-            if (name.isNotEmpty() && url.isNotEmpty()) {
-                channelNames.add(name)
-                channelUrls.add(url)
-                saveChannels()
-                refreshChannelLists()
-                editChannelName.text.clear()
-                editChannelUrl.text.clear()
-                Toast.makeText(context, "$name eklendi!", Toast.LENGTH_SHORT).show()
-            }
+        // Varsayılan 3 Türk TV Listesini Geri Yükle
+        (rootView.findViewById(R.id.btnResetDefaults) as Button).setOnClickListener {
+            playlists.clear()
+            addDefaultPlaylists()
+            savePlaylists()
+            refreshSettingsPlaylistList()
+            Toast.makeText(context, "3 hazır Türk TV listesi geri yüklendi!", Toast.LENGTH_SHORT).show()
         }
 
-        // IPTV Kanal Seçimi
-        listIptvChannels.setOnItemClickListener { _, _, position, _ ->
-            if (position in channelUrls.indices) {
-                startIptv(channelUrls[position])
-            }
-        }
-
-        // Ayarlardan Kanal Silme
-        listSettingsChannels.setOnItemClickListener { _, _, position, _ ->
-            if (position in channelNames.indices) {
-                val deleted = channelNames.removeAt(position)
-                channelUrls.removeAt(position)
-                saveChannels()
-                refreshChannelLists()
-                Toast.makeText(context, "$deleted silindi.", Toast.LENGTH_SHORT).show()
-            }
-        }
-
-        // Yüklü Uygulamayı Başlatma
-        listInstalledApps.setOnItemClickListener { _, _, position, _ ->
-            if (position in appPackages.indices) {
-                val intent = context.packageManager.getLaunchIntentForPackage(appPackages[position])
-                if (intent != null) {
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    context.startActivity(intent)
-                }
-            }
-        }
-
-        showHome()
+        // Başlangıçta Canlı TV Panelini Aç
+        loadPlaylists()
+        highlightNav(navTv)
+        showTvPanel()
     }
 
-    private fun hideAllPanels() {
-        exoPlayer?.pause()
-        panelHome.visibility = View.GONE
+    private fun highlightNav(activeBtn: Button) {
+        val allNavs = listOf(navKokpit, navTv, navYoutube, navChrome, navSettings)
+        for (btn in allNavs) {
+            if (btn == activeBtn) {
+                btn.setBackgroundResource(R.drawable.btn_3d_dark)
+                btn.setTextColor(0xFFFFFFFF.toInt())
+            } else {
+                btn.setBackgroundResource(R.drawable.btn_3d_card)
+                btn.setTextColor(0xFF0F172A.toInt())
+            }
+        }
+    }
+
+    private fun toggleFullscreen(full: Boolean) {
+        isFullscreen = full
+        val vis = if (full) View.GONE else View.VISIBLE
+        sidebarContainer.visibility = vis
+        sidebarDivider.visibility = vis
+        tvTopBar.visibility = vis
+        playlistScroll.visibility = vis
+        channelListPanel.visibility = vis
+        playerBottomBar.visibility = vis
+        btnExitFullscreen.visibility = if (full) View.VISIBLE else View.GONE
+    }
+
+    private fun showTvPanel() {
+        toggleFullscreen(false)
         panelWeb.visibility = View.GONE
-        panelIptv.visibility = View.GONE
-        panelApps.visibility = View.GONE
         panelSettings.visibility = View.GONE
+        panelTv.visibility = View.VISIBLE
+        buildPlaylistChips()
+        if (allChannels.isEmpty() && playlists.isNotEmpty()) {
+            fetchM3uPlaylist(0)
+        }
     }
 
-    private fun showHome() {
-        hideAllPanels()
-        txtTopTitle.text = "Araç TV Box Kokpit"
-        panelHome.visibility = View.VISIBLE
-    }
-
-    private fun openWeb(title: String, url: String, showBar: Boolean) {
-        hideAllPanels()
-        txtTopTitle.text = title
-        browserBar.visibility = if (showBar) View.VISIBLE else View.GONE
+    private fun openWeb(url: String, showBar: Boolean) {
+        toggleFullscreen(false)
+        exoPlayer?.pause()
+        panelTv.visibility = View.GONE
+        panelSettings.visibility = View.GONE
         panelWeb.visibility = View.VISIBLE
+        browserBar.visibility = if (showBar) View.VISIBLE else View.GONE
         webView.loadUrl(url)
     }
 
-    private fun showIptv() {
-        hideAllPanels()
-        txtTopTitle.text = "Canlı TV / IPTV"
-        panelIptv.visibility = View.VISIBLE
-        loadChannels()
-        refreshChannelLists()
-        if (channelUrls.isNotEmpty()) {
-            startIptv(channelUrls[0])
-        }
-    }
-
-    private fun showApps() {
-        hideAllPanels()
-        txtTopTitle.text = "Yüklü Uygulamalar"
-        panelApps.visibility = View.VISIBLE
-        loadInstalledApps()
-    }
-
-    private fun showSettings() {
-        hideAllPanels()
-        txtTopTitle.text = "Ayarlar & Kanallar"
+    private fun showSettingsPanel() {
+        toggleFullscreen(false)
+        exoPlayer?.pause()
+        panelTv.visibility = View.GONE
+        panelWeb.visibility = View.GONE
         panelSettings.visibility = View.VISIBLE
         val prefs = context.getSharedPreferences("AracMedyaAyarlar", Context.MODE_PRIVATE)
         editKokpitUrl.setText(prefs.getString("kokpit_url", "https://veloce-auto.ai.studio"))
-        loadChannels()
-        refreshChannelLists()
+        refreshSettingsPlaylistList()
+        showSettingsTab(0)
     }
 
-    private fun loadInstalledApps() {
-        appLabels.clear()
-        appPackages.clear()
-        val pm = context.packageManager
-        val mainIntent = Intent(Intent.ACTION_MAIN, null)
-        mainIntent.addCategory(Intent.CATEGORY_LAUNCHER)
-        val apps = pm.queryIntentActivities(mainIntent, 0)
-        for (info in apps) {
-            val label = info.loadLabel(pm).toString()
-            val pkg = info.activityInfo.packageName
-            if (pkg != context.packageName) {
-                appLabels.add(label)
-                appPackages.add(pkg)
+    private fun showSettingsTab(index: Int) {
+        secM3u.visibility = if (index == 0) View.VISIBLE else View.GONE
+        secXtream.visibility = if (index == 1) View.VISIBLE else View.GONE
+        secGeneral.visibility = if (index == 2) View.VISIBLE else View.GONE
+
+        val tabs = listOf(tabM3u, tabXtream, tabGeneral)
+        for (i in tabs.indices) {
+            if (i == index) {
+                tabs[i].setBackgroundResource(R.drawable.btn_3d_dark)
+                tabs[i].setTextColor(0xFFFFFFFF.toInt())
+            } else {
+                tabs[i].setBackgroundResource(R.drawable.btn_3d_card)
+                tabs[i].setTextColor(0xFF0F172A.toInt())
             }
         }
-        val adapter = ArrayAdapter(context, android.R.layout.simple_list_item_1, appLabels)
-        listInstalledApps.adapter = adapter
     }
 
-    private fun loadChannels() {
+    private fun addDefaultPlaylists() {
+        playlists.add(PlaylistItem("1. Türk TV (Onur)", "https://onureroz.com/indirmeler/turk/index.m3u"))
+        playlists.add(PlaylistItem("2. Türk TV (M3U)", "https://m3u.ch/pl/1d84259d4bf3a9832067b3c4be608cbe_6f37cddc89cc539132a35d2ac0248c89.m3u"))
+        playlists.add(PlaylistItem("3. Türk TV (Antensiz)", "https://antensiztv.com.tr/turktv.m3u"))
+    }
+
+    private fun loadPlaylists() {
         val prefs = context.getSharedPreferences("AracMedyaAyarlar", Context.MODE_PRIVATE)
-        val jsonStr = prefs.getString("iptv_channels_json", null)
-        channelNames.clear()
-        channelUrls.clear()
+        val jsonStr = prefs.getString("m3u_playlists_json", null)
+        playlists.clear()
         if (jsonStr == null) {
-            channelNames.add("TRT 1")
-            channelUrls.add("https://tv-trt1.medya.trt.com.tr/master.m3u8")
-            channelNames.add("TRT Haber")
-            channelUrls.add("https://tv-trthaber.medya.trt.com.tr/master.m3u8")
-            saveChannels()
+            addDefaultPlaylists()
+            savePlaylists()
         } else {
             val arr = JSONArray(jsonStr)
             for (i in 0 until arr.length()) {
                 val obj = arr.getJSONObject(i)
-                channelNames.add(obj.getString("name"))
-                channelUrls.add(obj.getString("url"))
+                playlists.add(PlaylistItem(obj.getString("name"), obj.getString("url")))
             }
         }
     }
 
-    private fun saveChannels() {
+    private fun savePlaylists() {
         val arr = JSONArray()
-        for (i in channelNames.indices) {
+        for (item in playlists) {
             val obj = JSONObject()
-            obj.put("name", channelNames[i])
-            obj.put("url", channelUrls[i])
+            obj.put("name", item.name)
+            obj.put("url", item.url)
             arr.put(obj)
         }
         val prefs = context.getSharedPreferences("AracMedyaAyarlar", Context.MODE_PRIVATE)
-        prefs.edit().putString("iptv_channels_json", arr.toString()).apply()
+        prefs.edit().putString("m3u_playlists_json", arr.toString()).apply()
     }
 
-    private fun refreshChannelLists() {
-        val adapter1 = ArrayAdapter(context, android.R.layout.simple_list_item_1, channelNames)
-        val adapter2 = ArrayAdapter(context, android.R.layout.simple_list_item_1, channelNames)
-        listIptvChannels.adapter = adapter1
-        listSettingsChannels.adapter = adapter2
+    private fun refreshSettingsPlaylistList() {
+        val names = playlists.map { "${it.name}\n${it.url}" }
+        listSettingsPlaylists.adapter = ArrayAdapter(context, android.R.layout.simple_list_item_1, names)
     }
 
-    private fun startIptv(streamUrl: String) {
+    private fun buildPlaylistChips() {
+        playlistChipsContainer.removeAllViews()
+        for (i in playlists.indices) {
+            val btn = Button(context)
+            btn.text = playlists[i].name
+            btn.textSize = 12f
+            btn.isAllCaps = false
+            btn.setPadding(24, 0, 24, 0)
+            val params = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.MATCH_PARENT
+            )
+            params.setMargins(0, 0, 12, 0)
+            btn.layoutParams = params
+
+            if (i == currentPlaylistIndex) {
+                btn.setBackgroundResource(R.drawable.btn_3d_amber)
+                btn.setTextColor(0xFFFFFFFF.toInt())
+            } else {
+                btn.setBackgroundResource(R.drawable.btn_3d_card)
+                btn.setTextColor(0xFF0F172A.toInt())
+            }
+
+            btn.setOnClickListener {
+                currentPlaylistIndex = i
+                buildPlaylistChips()
+                fetchM3uPlaylist(i)
+            }
+            playlistChipsContainer.addView(btn)
+        }
+    }
+
+    private fun fetchM3uPlaylist(index: Int) {
+        if (index !in playlists.indices) return
+        val playlist = playlists[index]
+        txtNowPlaying.text = "⏳ ${playlist.name} yükleniyor..."
+
+        Thread {
+            val parsed = mutableListOf<ChannelItem>()
+            try {
+                val conn = URL(playlist.url).openConnection() as HttpURLConnection
+                conn.connectTimeout = 10000
+                conn.readTimeout = 12000
+                conn.setRequestProperty("User-Agent", "Mozilla/5.0")
+                val reader = BufferedReader(InputStreamReader(conn.inputStream))
+                var line: String?
+                var currentName = ""
+                while (reader.readLine().also { line = it } != null) {
+                    val trimmed = line!!.trim()
+                    if (trimmed.startsWith("#EXTINF")) {
+                        val commaIdx = trimmed.lastIndexOf(",")
+                        currentName = if (commaIdx != -1 && commaIdx + 1 < trimmed.length) {
+                            trimmed.substring(commaIdx + 1).trim()
+                        } else {
+                            "Kanal ${parsed.size + 1}"
+                        }
+                    } else if (trimmed.isNotEmpty() && !trimmed.startsWith("#")) {
+                        val chName = currentName.ifEmpty { "Kanal ${parsed.size + 1}" }
+                        parsed.add(ChannelItem(chName, trimmed))
+                        currentName = ""
+                    }
+                }
+                reader.close()
+            } catch (e: Exception) {
+                mainHandler.post {
+                    txtNowPlaying.text = "⚠ Liste yüklenemedi (Bağlantı hatası)"
+                }
+                return@Thread
+            }
+
+            mainHandler.post {
+                allChannels.clear()
+                allChannels.addAll(parsed)
+                filterChannels(editChannelSearch.text.toString())
+                if (filteredChannels.isNotEmpty()) {
+                    txtNowPlaying.text = "✅ ${playlist.name} (${filteredChannels.size} kanal)"
+                    playChannelAt(0)
+                } else {
+                    txtNowPlaying.text = "⚠ Bu listede kanal bulunamadı."
+                }
+            }
+        }.start()
+    }
+
+    private fun filterChannels(query: String) {
+        filteredChannels.clear()
+        val q = query.trim().lowercase(Locale.getDefault())
+        for (ch in allChannels) {
+            if (q.isEmpty() || ch.name.lowercase(Locale.getDefault()).contains(q)) {
+                filteredChannels.add(ch)
+            }
+        }
+        val names = filteredChannels.mapIndexed { idx, item -> "${idx + 1}. ${item.name}" }
+        listIptvChannels.adapter = ArrayAdapter(context, android.R.layout.simple_list_item_1, names)
+    }
+
+    private fun playChannelAt(position: Int) {
+        if (position !in filteredChannels.indices) return
+        currentChannelIndex = position
+        val ch = filteredChannels[position]
+        txtNowPlaying.text = "🔴 CANLI • ${ch.name}"
+
         if (exoPlayer == null) {
             exoPlayer = ExoPlayer.Builder(context).build()
             playerView.player = exoPlayer
         }
-        exoPlayer?.setMediaItem(MediaItem.fromUri(streamUrl))
+        exoPlayer?.setMediaItem(MediaItem.fromUri(ch.url))
         exoPlayer?.prepare()
         exoPlayer?.play()
     }
 
     fun release() {
+        mainHandler.removeCallbacks(clockRunnable)
         exoPlayer?.release()
         exoPlayer = null
     }
