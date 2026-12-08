@@ -16,6 +16,7 @@ import android.webkit.WebViewClient
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ListView
@@ -44,14 +45,18 @@ class KokpitController(private val context: Context, private val rootView: View)
 
     data class PlaylistItem(val name: String, val url: String)
     data class ChannelItem(val name: String, val url: String)
-    data class AppTile(val id: String, val icon: String, val title: String, val color: Int)
+    data class AppTile(val id: String, val icon: String, val title: String, val dayColor: Int, val nightColor: Int)
 
-    // Ana Ekran (Izgara)
+    // Ana Kök & Izgara
+    private val rootKokpitFrame = rootView.findViewById(R.id.rootKokpitFrame) as FrameLayout
     private val panelHomeGrid = rootView.findViewById(R.id.panelHomeGrid) as LinearLayout
+    private val homeTopBar = rootView.findViewById(R.id.homeTopBar) as LinearLayout
     private val panelWorkspace = rootView.findViewById(R.id.panelWorkspace) as LinearLayout
     private val homeGridContainer = rootView.findViewById(R.id.homeGridContainer) as LinearLayout
     private val txtHomeClock = rootView.findViewById(R.id.txtHomeClock) as TextView
+    private val txtHomeTitle = rootView.findViewById(R.id.txtHomeTitle) as TextView
     private val txtEditHint = rootView.findViewById(R.id.txtEditHint) as TextView
+    private val btnThemeHome = rootView.findViewById(R.id.btnThemeHome) as Button
     private val btnToggleEditOrder = rootView.findViewById(R.id.btnToggleEditOrder) as Button
 
     // Sol Menü
@@ -64,6 +69,7 @@ class KokpitController(private val context: Context, private val rootView: View)
     private val navYoutube = rootView.findViewById(R.id.navYoutube) as Button
     private val navChrome = rootView.findViewById(R.id.navChrome) as Button
     private val navSettings = rootView.findViewById(R.id.navSettings) as Button
+    private val navTheme = rootView.findViewById(R.id.navTheme) as Button
 
     // Paneller
     private val panelTv = rootView.findViewById(R.id.panelTv) as LinearLayout
@@ -72,6 +78,7 @@ class KokpitController(private val context: Context, private val rootView: View)
 
     // TV Bileşenleri
     private val tvTopBar = rootView.findViewById(R.id.tvTopBar) as LinearLayout
+    private val txtTvTitle = rootView.findViewById(R.id.txtTvTitle) as TextView
     private val playlistScroll = rootView.findViewById(R.id.playlistScroll) as HorizontalScrollView
     private val playlistChipsContainer = rootView.findViewById(R.id.playlistChipsContainer) as LinearLayout
     private val channelListPanel = rootView.findViewById(R.id.channelListPanel) as LinearLayout
@@ -80,12 +87,16 @@ class KokpitController(private val context: Context, private val rootView: View)
     private val listIptvChannels = rootView.findViewById(R.id.listIptvChannels) as ListView
     private val playerView = rootView.findViewById(R.id.playerView) as PlayerView
     private val txtNowPlaying = rootView.findViewById(R.id.txtNowPlaying) as TextView
+    private val btnFavCurrent = rootView.findViewById(R.id.btnFavCurrent) as Button
+    private val btnPrevChannel = rootView.findViewById(R.id.btnPrevChannel) as Button
+    private val btnNextChannel = rootView.findViewById(R.id.btnNextChannel) as Button
     private val btnResizeMode = rootView.findViewById(R.id.btnResizeMode) as Button
     private val btnFullscreen = rootView.findViewById(R.id.btnFullscreen) as Button
     private val btnExitFullscreen = rootView.findViewById(R.id.btnExitFullscreen) as Button
 
     // Web Bileşenleri
     private val browserBar = rootView.findViewById(R.id.browserBar) as LinearLayout
+    private val btnWebBack = rootView.findViewById(R.id.btnWebBack) as Button
     private val editWebUrl = rootView.findViewById(R.id.editWebUrl) as EditText
     private val webView = rootView.findViewById(R.id.webView) as WebView
 
@@ -96,8 +107,13 @@ class KokpitController(private val context: Context, private val rootView: View)
     private val tabGeneral = rootView.findViewById(R.id.tabGeneral) as Button
     private val secM3u = rootView.findViewById(R.id.secM3u) as LinearLayout
     private val secXtream = rootView.findViewById(R.id.secXtream) as ScrollView
+    private val secXtreamBox = rootView.findViewById(R.id.secXtreamBox) as LinearLayout
     private val secGoogle = rootView.findViewById(R.id.secGoogle) as LinearLayout
+    private val txtGoogleTitle = rootView.findViewById(R.id.txtGoogleTitle) as TextView
+    private val txtGoogleDesc = rootView.findViewById(R.id.txtGoogleDesc) as TextView
     private val secGeneral = rootView.findViewById(R.id.secGeneral) as LinearLayout
+    private val txtKokpitLabel = rootView.findViewById(R.id.txtKokpitLabel) as TextView
+    private val btnResetDefaults = rootView.findViewById(R.id.btnResetDefaults) as Button
 
     private val editM3uName = rootView.findViewById(R.id.editM3uName) as EditText
     private val editM3uUrl = rootView.findViewById(R.id.editM3uUrl) as EditText
@@ -112,13 +128,18 @@ class KokpitController(private val context: Context, private val rootView: View)
     private var exoPlayer: ExoPlayer? = null
     private val mainHandler = Handler(Looper.getMainLooper())
     private val playlists = mutableListOf<PlaylistItem>()
+    private val favoriteChannels = mutableListOf<ChannelItem>()
     private val allChannels = mutableListOf<ChannelItem>()
     private val filteredChannels = mutableListOf<ChannelItem>()
     private val appTiles = mutableListOf<AppTile>()
 
+    private var currentPlayingChannel: ChannelItem? = null
     private var currentChannelIndex = -1
-    private var currentPlaylistIndex = 0
+    private var currentPlaylistIndex = 0 // -1: Favoriler, 0..n: M3U Listeleri
+    private var currentSettingsTab = 0
+    private var activeNavBtn: Button = navTv
     private var isFullscreen = false
+    private var isNightMode = false
     private var resizeModeState = 0
     private var isEditOrderMode = false
     private var selectedSwapIndex = -1
@@ -134,6 +155,9 @@ class KokpitController(private val context: Context, private val rootView: View)
 
     fun setup() {
         mainHandler.post(clockRunnable)
+
+        val prefs = context.getSharedPreferences("AracMedyaAyarlar", Context.MODE_PRIVATE)
+        isNightMode = prefs.getBoolean("is_night_mode", false)
 
         // Google / Gmail Oturum Açma Uyumlu WebView Ayarları
         webView.settings.javaScriptEnabled = true
@@ -151,6 +175,10 @@ class KokpitController(private val context: Context, private val rootView: View)
 
         webView.webViewClient = WebViewClient()
         webView.webChromeClient = WebChromeClient()
+
+        // Gece / Gündüz Tema Geçiş Butonları
+        btnThemeHome.setOnClickListener { toggleNightMode() }
+        navTheme.setOnClickListener { toggleNightMode() }
 
         // Ana Ekran Sıralama Modu Butonu
         btnToggleEditOrder.setOnClickListener {
@@ -194,14 +222,24 @@ class KokpitController(private val context: Context, private val rootView: View)
         btnFullscreen.setOnClickListener { toggleFullscreen(true) }
         btnExitFullscreen.setOnClickListener { toggleFullscreen(false) }
 
-        (rootView.findViewById(R.id.btnPrevChannel) as Button).setOnClickListener {
+        // Şu An Çalan Kanalı Favoriye Ekle / Çıkar
+        btnFavCurrent.setOnClickListener {
+            val ch = currentPlayingChannel
+            if (ch != null) {
+                toggleFavorite(ch)
+            } else {
+                Toast.makeText(context, "Önce bir kanal seçin.", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        btnPrevChannel.setOnClickListener {
             if (filteredChannels.isNotEmpty()) {
                 val prev = if (currentChannelIndex > 0) currentChannelIndex - 1 else filteredChannels.size - 1
                 playChannelAt(prev)
             }
         }
 
-        (rootView.findViewById(R.id.btnNextChannel) as Button).setOnClickListener {
+        btnNextChannel.setOnClickListener {
             if (filteredChannels.isNotEmpty()) {
                 val next = (currentChannelIndex + 1) % filteredChannels.size
                 playChannelAt(next)
@@ -221,7 +259,7 @@ class KokpitController(private val context: Context, private val rootView: View)
         }
 
         // Web Tarayıcı Butonları
-        (rootView.findViewById(R.id.btnWebBack) as Button).setOnClickListener {
+        btnWebBack.setOnClickListener {
             if (webView.canGoBack()) webView.goBack()
         }
 
@@ -303,13 +341,12 @@ class KokpitController(private val context: Context, private val rootView: View)
         (rootView.findViewById(R.id.btnSaveKokpit) as Button).setOnClickListener {
             val url = editKokpitUrl.text.toString().trim()
             if (url.isNotEmpty()) {
-                val prefs = context.getSharedPreferences("AracMedyaAyarlar", Context.MODE_PRIVATE)
                 prefs.edit().putString("kokpit_url", url).apply()
                 Toast.makeText(context, "Kokpit linki kaydedildi!", Toast.LENGTH_SHORT).show()
             }
         }
 
-        (rootView.findViewById(R.id.btnResetDefaults) as Button).setOnClickListener {
+        btnResetDefaults.setOnClickListener {
             playlists.clear()
             addDefaultPlaylists()
             savePlaylists()
@@ -317,10 +354,171 @@ class KokpitController(private val context: Context, private val rootView: View)
             Toast.makeText(context, "3 hazır Türk TV listesi geri yüklendi!", Toast.LENGTH_SHORT).show()
         }
 
-        // Başlangıç: Uygulama Izgarasını Yükle ve Göster
+        // Başlangıç Verilerini Yükle ve Temayı Uygula
         loadPlaylists()
+        loadFavorites()
         loadAppTilesOrder()
+        applyTheme()
         showHomeGrid()
+    }
+
+    // =========================================================
+    // GECE / GÜNDÜZ TEMA YÖNETİMİ
+    // =========================================================
+    private fun cardBgRes(): Int = if (isNightMode) R.drawable.btn_3d_card_night else R.drawable.btn_3d_card
+    private fun primaryTextColor(): Int = if (isNightMode) 0xFFF8FAFC.toInt() else 0xFF0F172A.toInt()
+    private fun secondaryTextColor(): Int = if (isNightMode) 0xFFCBD5E1.toInt() else 0xFF475569.toInt()
+    private fun surfaceBgColor(): Int = if (isNightMode) 0xFF1E293B.toInt() else 0xFFFFFFFF.toInt()
+    private fun inputBgColor(): Int = if (isNightMode) 0xFF0F172A.toInt() else 0xFFF8FAFC.toInt()
+
+    private fun toggleNightMode() {
+        isNightMode = !isNightMode
+        val prefs = context.getSharedPreferences("AracMedyaAyarlar", Context.MODE_PRIVATE)
+        prefs.edit().putBoolean("is_night_mode", isNightMode).apply()
+        applyTheme()
+    }
+
+    private fun applyTheme() {
+        val bgMain = if (isNightMode) 0xFF0B1120.toInt() else 0xFFF4F6F9.toInt()
+        val sidebarBg = if (isNightMode) 0xFF111827.toInt() else 0xFFFFFFFF.toInt()
+        val dividerBg = if (isNightMode) 0xFF1E293B.toInt() else 0xFFE2E8F0.toInt()
+        val cardRes = cardBgRes()
+        val textPri = primaryTextColor()
+        val textSec = secondaryTextColor()
+
+        rootKokpitFrame.setBackgroundColor(bgMain)
+
+        // Ana Ekran Üst Bar
+        homeTopBar.setBackgroundResource(cardRes)
+        txtHomeClock.setTextColor(textPri)
+        txtHomeTitle.setTextColor(textSec)
+
+        btnThemeHome.text = if (isNightMode) "☀ Gündüz" else "🌙 Gece"
+        btnThemeHome.setBackgroundResource(cardRes)
+        btnThemeHome.setTextColor(textPri)
+
+        navTheme.text = if (isNightMode) "☀\nGündüz" else "🌙\nGece"
+        navTheme.setBackgroundResource(cardRes)
+        navTheme.setTextColor(textPri)
+
+        updateEditModeUi()
+
+        // Sol Menü
+        sidebarContainer.setBackgroundColor(sidebarBg)
+        sidebarDivider.setBackgroundColor(dividerBg)
+        txtClock.setTextColor(textPri)
+        highlightNav(activeNavBtn)
+
+        // TV Paneli
+        txtTvTitle.setTextColor(textPri)
+        btnResizeMode.setBackgroundResource(cardRes)
+        btnResizeMode.setTextColor(textPri)
+        editChannelSearch.setBackgroundResource(cardRes)
+        editChannelSearch.setTextColor(textPri)
+        editChannelSearch.setHintTextColor(textSec)
+        playerBottomBar.setBackgroundResource(cardRes)
+        txtNowPlaying.setTextColor(textPri)
+        btnFavCurrent.setBackgroundResource(cardRes)
+        btnPrevChannel.setBackgroundResource(cardRes)
+        btnPrevChannel.setTextColor(textPri)
+        btnNextChannel.setBackgroundResource(cardRes)
+        btnNextChannel.setTextColor(textPri)
+        updateCurrentFavButton()
+
+        // Web Bar
+        browserBar.setBackgroundColor(dividerBg)
+        btnWebBack.setBackgroundResource(cardRes)
+        btnWebBack.setTextColor(textPri)
+        editWebUrl.setBackgroundColor(surfaceBgColor())
+        editWebUrl.setTextColor(textPri)
+        editWebUrl.setHintTextColor(textSec)
+
+        // Ayarlar Paneli
+        secXtreamBox.setBackgroundColor(surfaceBgColor())
+        secGoogle.setBackgroundColor(surfaceBgColor())
+        txtGoogleTitle.setTextColor(textPri)
+        txtGoogleDesc.setTextColor(textSec)
+        secGeneral.setBackgroundColor(surfaceBgColor())
+        txtKokpitLabel.setTextColor(textPri)
+        btnResetDefaults.setBackgroundResource(cardRes)
+        btnResetDefaults.setTextColor(textPri)
+        listSettingsPlaylists.setBackgroundColor(surfaceBgColor())
+
+        val inputs = listOf(editM3uName, editM3uUrl, editXtreamName, editXtreamServer, editXtreamUser, editXtreamPass, editKokpitUrl)
+        for (inp in inputs) {
+            inp.setBackgroundColor(inputBgColor())
+            inp.setTextColor(textPri)
+            inp.setHintTextColor(textSec)
+        }
+
+        showSettingsTab(currentSettingsTab)
+        renderHomeGrid()
+        buildPlaylistChips()
+        filterChannels(editChannelSearch.text.toString())
+        refreshSettingsPlaylistList()
+    }
+
+    // =========================================================
+    // FAVORİ KANALLAR YÖNETİMİ
+    // =========================================================
+    private fun loadFavorites() {
+        val prefs = context.getSharedPreferences("AracMedyaAyarlar", Context.MODE_PRIVATE)
+        val jsonStr = prefs.getString("favorite_channels_json", null)
+        favoriteChannels.clear()
+        if (jsonStr != null) {
+            val arr = JSONArray(jsonStr)
+            for (i in 0 until arr.length()) {
+                val obj = arr.getJSONObject(i)
+                favoriteChannels.add(ChannelItem(obj.getString("name"), obj.getString("url")))
+            }
+        }
+    }
+
+    private fun saveFavorites() {
+        val arr = JSONArray()
+        for (ch in favoriteChannels) {
+            val obj = JSONObject()
+            obj.put("name", ch.name)
+            obj.put("url", ch.url)
+            arr.put(obj)
+        }
+        val prefs = context.getSharedPreferences("AracMedyaAyarlar", Context.MODE_PRIVATE)
+        prefs.edit().putString("favorite_channels_json", arr.toString()).apply()
+    }
+
+    private fun isFavorite(url: String): Boolean {
+        return favoriteChannels.any { it.url == url }
+    }
+
+    private fun toggleFavorite(channel: ChannelItem) {
+        val existingIdx = favoriteChannels.indexOfFirst { it.url == channel.url }
+        if (existingIdx != -1) {
+            favoriteChannels.removeAt(existingIdx)
+            Toast.makeText(context, "${channel.name} favorilerden çıkarıldı.", Toast.LENGTH_SHORT).show()
+        } else {
+            favoriteChannels.add(0, channel)
+            Toast.makeText(context, "⭐ ${channel.name} favorilere eklendi!", Toast.LENGTH_SHORT).show()
+        }
+        saveFavorites()
+        updateCurrentFavButton()
+
+        if (currentPlaylistIndex == -1) {
+            allChannels.clear()
+            allChannels.addAll(favoriteChannels)
+        }
+        buildPlaylistChips()
+        filterChannels(editChannelSearch.text.toString())
+    }
+
+    private fun updateCurrentFavButton() {
+        val ch = currentPlayingChannel
+        if (ch != null && isFavorite(ch.url)) {
+            btnFavCurrent.text = "★"
+            btnFavCurrent.setTextColor(0xFFF59E0B.toInt())
+        } else {
+            btnFavCurrent.text = "☆"
+            btnFavCurrent.setTextColor(0xFF94A3B8.toInt())
+        }
     }
 
     // =========================================================
@@ -328,12 +526,12 @@ class KokpitController(private val context: Context, private val rootView: View)
     // =========================================================
     private fun loadAppTilesOrder() {
         val defaultMap = mapOf(
-            "tv" to AppTile("tv", "📺", "Canlı TV / IPTV", 0xFF2563EB.toInt()),
-            "youtube" to AppTile("youtube", "▶", "YouTube", 0xFFDC2626.toInt()),
-            "chrome" to AppTile("chrome", "🌐", "Google Chrome", 0xFF0284C7.toInt()),
-            "kokpit" to AppTile("kokpit", "🚗", "Özel Kokpit", 0xFF0F172A.toInt()),
-            "google" to AppTile("google", "👤", "Google Hesabım", 0xFF059669.toInt()),
-            "settings" to AppTile("settings", "⚙", "Ayarlar & Listeler", 0xFF475569.toInt())
+            "tv" to AppTile("tv", "📺", "Canlı TV / IPTV", 0xFF2563EB.toInt(), 0xFF60A5FA.toInt()),
+            "youtube" to AppTile("youtube", "▶", "YouTube", 0xFFDC2626.toInt(), 0xFFF87171.toInt()),
+            "chrome" to AppTile("chrome", "🌐", "Google Chrome", 0xFF0284C7.toInt(), 0xFF38BDF8.toInt()),
+            "kokpit" to AppTile("kokpit", "🚗", "Özel Kokpit", 0xFF0F172A.toInt(), 0xFFF8FAFC.toInt()),
+            "google" to AppTile("google", "👤", "Google Hesabım", 0xFF059669.toInt(), 0xFF34D399.toInt()),
+            "settings" to AppTile("settings", "⚙", "Ayarlar & Listeler", 0xFF475569.toInt(), 0xFFCBD5E1.toInt())
         )
         val prefs = context.getSharedPreferences("AracMedyaAyarlar", Context.MODE_PRIVATE)
         val savedOrder = prefs.getString("home_grid_order", "tv,youtube,chrome,kokpit,google,settings")!!
@@ -361,8 +559,8 @@ class KokpitController(private val context: Context, private val rootView: View)
             txtEditHint.visibility = View.VISIBLE
         } else {
             btnToggleEditOrder.text = "⇄ Sırala"
-            btnToggleEditOrder.setBackgroundResource(R.drawable.btn_3d_card)
-            btnToggleEditOrder.setTextColor(0xFF0F172A.toInt())
+            btnToggleEditOrder.setBackgroundResource(cardBgRes())
+            btnToggleEditOrder.setTextColor(primaryTextColor())
             txtEditHint.visibility = View.GONE
         }
     }
@@ -393,13 +591,13 @@ class KokpitController(private val context: Context, private val rootView: View)
                     btn.text = "${tile.icon}\n${tile.title}"
                     btn.textSize = 15f
                     btn.isAllCaps = false
-                    btn.setTextColor(tile.color)
+                    btn.setTextColor(if (isNightMode) tile.nightColor else tile.dayColor)
 
                     if (isEditOrderMode && index == selectedSwapIndex) {
                         btn.setBackgroundResource(R.drawable.btn_3d_amber)
                         btn.setTextColor(0xFFFFFFFF.toInt())
                     } else {
-                        btn.setBackgroundResource(R.drawable.btn_3d_card)
+                        btn.setBackgroundResource(cardBgRes())
                     }
 
                     val btnParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
@@ -487,14 +685,15 @@ class KokpitController(private val context: Context, private val rootView: View)
     }
 
     private fun highlightNav(activeBtn: Button) {
+        activeNavBtn = activeBtn
         val allNavs = listOf(navTv, navYoutube, navChrome, navKokpit, navSettings)
         for (btn in allNavs) {
             if (btn == activeBtn) {
-                btn.setBackgroundResource(R.drawable.btn_3d_dark)
+                btn.setBackgroundResource(if (isNightMode) R.drawable.btn_3d_primary else R.drawable.btn_3d_dark)
                 btn.setTextColor(0xFFFFFFFF.toInt())
             } else {
-                btn.setBackgroundResource(R.drawable.btn_3d_card)
-                btn.setTextColor(0xFF0F172A.toInt())
+                btn.setBackgroundResource(cardBgRes())
+                btn.setTextColor(primaryTextColor())
             }
         }
     }
@@ -524,6 +723,8 @@ class KokpitController(private val context: Context, private val rootView: View)
         panelTv.visibility = View.VISIBLE
         buildPlaylistChips()
         if (allChannels.isEmpty() && playlists.isNotEmpty()) {
+            currentPlaylistIndex = 0
+            buildPlaylistChips()
             fetchM3uPlaylist(0)
         }
     }
@@ -551,6 +752,7 @@ class KokpitController(private val context: Context, private val rootView: View)
     }
 
     private fun showSettingsTab(index: Int) {
+        currentSettingsTab = index
         secM3u.visibility = if (index == 0) View.VISIBLE else View.GONE
         secXtream.visibility = if (index == 1) View.VISIBLE else View.GONE
         secGoogle.visibility = if (index == 2) View.VISIBLE else View.GONE
@@ -559,11 +761,11 @@ class KokpitController(private val context: Context, private val rootView: View)
         val tabs = listOf(tabM3u, tabXtream, tabGoogle, tabGeneral)
         for (i in tabs.indices) {
             if (i == index) {
-                tabs[i].setBackgroundResource(R.drawable.btn_3d_dark)
+                tabs[i].setBackgroundResource(if (isNightMode) R.drawable.btn_3d_primary else R.drawable.btn_3d_dark)
                 tabs[i].setTextColor(0xFFFFFFFF.toInt())
             } else {
-                tabs[i].setBackgroundResource(R.drawable.btn_3d_card)
-                tabs[i].setTextColor(0xFF0F172A.toInt())
+                tabs[i].setBackgroundResource(cardBgRes())
+                tabs[i].setTextColor(primaryTextColor())
             }
         }
     }
@@ -604,11 +806,54 @@ class KokpitController(private val context: Context, private val rootView: View)
 
     private fun refreshSettingsPlaylistList() {
         val names = playlists.map { "${it.name}\n${it.url}" }
-        listSettingsPlaylists.adapter = ArrayAdapter(context, android.R.layout.simple_list_item_1, names)
+        listSettingsPlaylists.adapter = object : ArrayAdapter<String>(context, android.R.layout.simple_list_item_1, names) {
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val v = super.getView(position, convertView, parent) as TextView
+                v.setTextColor(primaryTextColor())
+                return v
+            }
+        }
     }
 
     private fun buildPlaylistChips() {
         playlistChipsContainer.removeAllViews()
+
+        // 1. Başa Sabit "⭐ Favoriler" Sekmesi
+        val favBtn = Button(context)
+        favBtn.text = "⭐ Favoriler (${favoriteChannels.size})"
+        favBtn.textSize = 11f
+        favBtn.isAllCaps = false
+        favBtn.setPadding(22, 0, 22, 0)
+        val favParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.MATCH_PARENT
+        )
+        favParams.setMargins(0, 0, 10, 0)
+        favBtn.layoutParams = favParams
+
+        if (currentPlaylistIndex == -1) {
+            favBtn.setBackgroundResource(R.drawable.btn_3d_amber)
+            favBtn.setTextColor(0xFFFFFFFF.toInt())
+        } else {
+            favBtn.setBackgroundResource(cardBgRes())
+            favBtn.setTextColor(primaryTextColor())
+        }
+
+        favBtn.setOnClickListener {
+            currentPlaylistIndex = -1
+            buildPlaylistChips()
+            allChannels.clear()
+            allChannels.addAll(favoriteChannels)
+            filterChannels(editChannelSearch.text.toString())
+            if (filteredChannels.isNotEmpty()) {
+                txtNowPlaying.text = "⭐ Favoriler (${filteredChannels.size} kanal)"
+            } else {
+                txtNowPlaying.text = "☆ Henüz favori kanal eklemediniz"
+            }
+        }
+        playlistChipsContainer.addView(favBtn)
+
+        // 2. Kayıtlı M3U / Xtream Listeleri
         for (i in playlists.indices) {
             val btn = Button(context)
             btn.text = playlists[i].name
@@ -626,8 +871,8 @@ class KokpitController(private val context: Context, private val rootView: View)
                 btn.setBackgroundResource(R.drawable.btn_3d_amber)
                 btn.setTextColor(0xFFFFFFFF.toInt())
             } else {
-                btn.setBackgroundResource(R.drawable.btn_3d_card)
-                btn.setTextColor(0xFF0F172A.toInt())
+                btn.setBackgroundResource(cardBgRes())
+                btn.setTextColor(primaryTextColor())
             }
 
             btn.setOnClickListener {
@@ -703,8 +948,25 @@ class KokpitController(private val context: Context, private val rootView: View)
             override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
                 val view = convertView ?: LayoutInflater.from(context).inflate(R.layout.item_channel_row, parent, false)
                 val item = filteredChannels[position]
-                (view.findViewById(R.id.txtChIndex) as TextView).text = String.format("%02d", position + 1)
-                (view.findViewById(R.id.txtChName) as TextView).text = item.name
+
+                val rowRoot = view.findViewById(R.id.channelRowRoot) as LinearLayout
+                val txtIdx = view.findViewById(R.id.txtChIndex) as TextView
+                val txtName = view.findViewById(R.id.txtChName) as TextView
+                val btnStar = view.findViewById(R.id.btnFavStar) as TextView
+
+                rowRoot.setBackgroundResource(if (isNightMode) R.drawable.bg_channel_item_night else R.drawable.bg_channel_item)
+                txtIdx.text = String.format("%02d", position + 1)
+                txtIdx.setBackgroundColor(if (isNightMode) 0xFF1E3A8A.toInt() else 0xFFEFF6FF.toInt())
+                txtIdx.setTextColor(if (isNightMode) 0xFF93C5FD.toInt() else 0xFF2563EB.toInt())
+                txtName.text = item.name
+                txtName.setTextColor(primaryTextColor())
+
+                val fav = isFavorite(item.url)
+                btnStar.text = if (fav) "★" else "☆"
+                btnStar.setTextColor(if (fav) 0xFFF59E0B.toInt() else 0xFF94A3B8.toInt())
+                btnStar.setOnClickListener {
+                    toggleFavorite(item)
+                }
                 return view
             }
         }
@@ -714,7 +976,9 @@ class KokpitController(private val context: Context, private val rootView: View)
         if (position !in filteredChannels.indices) return
         currentChannelIndex = position
         val ch = filteredChannels[position]
+        currentPlayingChannel = ch
         txtNowPlaying.text = "🔴 CANLI • ${ch.name}"
+        updateCurrentFavButton()
 
         if (exoPlayer == null) {
             exoPlayer = ExoPlayer.Builder(context).build()
