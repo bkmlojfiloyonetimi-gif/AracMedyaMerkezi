@@ -21,8 +21,8 @@ class MainCarActivity : CarActivity() {
         super.onCreate(bundle)
         setContentView(R.layout.activity_car_main)
 
-        webView = findViewById(R.id.webView)
-        playerView = findViewById(R.id.playerView)
+        webView = findViewById(R.id.webView) as WebView
+        playerView = findViewById(R.id.playerView) as PlayerView
 
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
@@ -32,13 +32,13 @@ class MainCarActivity : CarActivity() {
 
         webView.loadUrl("https://m.youtube.com")
 
-        findViewById<Button>(R.id.btnYoutube).setOnClickListener {
+        (findViewById(R.id.btnYoutube) as Button).setOnClickListener {
             exoPlayer?.pause()
             playerView.visibility = View.GONE
             webView.visibility = View.VISIBLE
         }
 
-        findViewById<Button>(R.id.btnIptv).setOnClickListener {
+        (findViewById(R.id.btnIptv) as Button).setOnClickListener {
             webView.visibility = View.GONE
             playerView.visibility = View.VISIBLE
             startIptv("https://tv-trt1.medya.trt.com.tr/master.m3u8")
