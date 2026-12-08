@@ -15,6 +15,18 @@
             android:name="com.google.android.gms.car.application"
             android:resource="@xml/automotive_app_desc" />
 
+        <!-- Telefon Ekranında Görünecek Ana Uygulama -->
+        <activity
+            android:name=".PhoneMainActivity"
+            android:exported="true"
+            android:label="Araç Medya">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Android Auto'da Görünecek Servis -->
         <service
             android:name=".MyCarActivityService"
             android:exported="true"
