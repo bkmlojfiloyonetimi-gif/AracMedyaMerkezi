@@ -5,43 +5,119 @@
     android:orientation="horizontal"
     android:background="#F5F7FA">
 
+    <!-- Sol Kokpit Menü Çubuğu -->
     <LinearLayout
-        android:layout_width="160dp"
+        android:layout_width="165dp"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:padding="12dp"
+        android:padding="10dp"
         android:background="#FFFFFF">
+
+        <Button
+            android:id="@+id/btnKokpit"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:text="Özel Kokpit"
+            android:layout_marginBottom="8dp" />
 
         <Button
             android:id="@+id/btnYoutube"
             android:layout_width="match_parent"
-            android:layout_height="60dp"
+            android:layout_height="54dp"
             android:text="YouTube"
-            android:layout_marginBottom="10dp" />
+            android:layout_marginBottom="8dp" />
+
+        <Button
+            android:id="@+id/btnBrowser"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:text="Google / Web"
+            android:layout_marginBottom="8dp" />
 
         <Button
             android:id="@+id/btnIptv"
             android:layout_width="match_parent"
-            android:layout_height="60dp"
+            android:layout_height="54dp"
             android:text="Canlı TV / IPTV"
-            android:layout_marginBottom="10dp" />
+            android:layout_marginBottom="16dp" />
+
+        <Button
+            android:id="@+id/btnWebBack"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="◀ Geri" />
     </LinearLayout>
 
+    <!-- Sağ Ana Ekran Alanı -->
     <FrameLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1">
 
-        <WebView
-            android:id="@+id/webView"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
-
-        <androidx.media3.ui.PlayerView
-            android:id="@+id/playerView"
+        <!-- Web / YouTube / Kokpit Alanı -->
+        <LinearLayout
+            android:id="@+id/webContainer"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:visibility="gone" />
+            android:orientation="vertical">
+
+            <!-- Google / Chrome Adres Çubuğu -->
+            <LinearLayout
+                android:id="@+id/browserBar"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:orientation="horizontal"
+                android:padding="6dp"
+                android:background="#E8ECF2"
+                android:visibility="gone">
+
+                <EditText
+                    android:id="@+id/editWebUrl"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:hint="Google'da ara veya web adresi yaz..."
+                    android:background="#FFFFFF"
+                    android:paddingLeft="10dp"
+                    android:paddingRight="10dp"
+                    android:singleLine="true" />
+
+                <Button
+                    android:id="@+id/btnWebGo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:text="Git"
+                    android:layout_marginLeft="6dp" />
+            </LinearLayout>
+
+            <WebView
+                android:id="@+id/webView"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+        </LinearLayout>
+
+        <!-- IPTV Kanal Listesi + Video Oynatıcı Alanı -->
+        <LinearLayout
+            android:id="@+id/iptvContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <ListView
+                android:id="@+id/listCarChannels"
+                android:layout_width="190dp"
+                android:layout_height="match_parent"
+                android:background="#FFFFFF" />
+
+            <androidx.media3.ui.PlayerView
+                android:id="@+id/playerView"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1" />
+        </LinearLayout>
+
     </FrameLayout>
 
 </LinearLayout>
