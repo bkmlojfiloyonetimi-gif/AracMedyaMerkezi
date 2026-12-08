@@ -1,5 +1,6 @@
 package com.arac.medyamerkezi
 
+import android.content.Context
 import android.os.Bundle
 import android.view.View
 import android.webkit.WebChromeClient
@@ -41,7 +42,10 @@ class MainCarActivity : CarActivity() {
         (findViewById(R.id.btnIptv) as Button).setOnClickListener {
             webView.visibility = View.GONE
             playerView.visibility = View.VISIBLE
-            startIptv("https://tv-trt1.medya.trt.com.tr/master.m3u8")
+            val prefs = getSharedPreferences("AracMedyaAyarlar", Context.MODE_PRIVATE)
+            val savedUrl = prefs.getString("iptv_url", "https://tv-trt1.medya.trt.com.tr/master.m3u8")
+                ?: "https://tv-trt1.medya.trt.com.tr/master.m3u8"
+            startIptv(savedUrl)
         }
     }
 
