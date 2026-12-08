@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingLeft="12dp"
+    android:paddingRight="12dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp"
+    android:background="@drawable/bg_channel_item">
+
+    <TextView
+        android:id="@+id/txtChIndex"
+        android:layout_width="32dp"
+        android:layout_height="28dp"
+        android:gravity="center"
+        android:text="01"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        android:textColor="#2563EB"
+        android:background="#EFF6FF"
+        android:layout_marginRight="10dp" />
+
+    <TextView
+        android:id="@+id/txtChName"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="Kanal Adı"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:textColor="#0F172A"
+        android:singleLine="true"
+        android:ellipsize="end" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="▶"
+        android:textSize="11sp"
+        android:textColor="#94A3B8"
+        android:layout_marginLeft="6dp" />
+</LinearLayout>
