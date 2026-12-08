@@ -3,49 +3,111 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="24dp"
+    android:padding="16dp"
     android:background="#F5F7FA">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Araç Medya Ayarları"
-        android:textSize="22sp"
+        android:text="Araç Kokpit ve IPTV Yönetimi"
+        android:textSize="20sp"
         android:textStyle="bold"
         android:textColor="#1A1A1A"
-        android:layout_marginBottom="20dp" />
+        android:layout_marginBottom="12dp" />
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Canlı TV / IPTV Linki (.m3u8):"
-        android:textSize="15sp"
-        android:textColor="#333333"
-        android:layout_marginBottom="8dp" />
-
-    <EditText
-        android:id="@+id/editIptvUrl"
+    <!-- Özel Kokpit / Web Uygulaması Linki -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:hint="https://..."
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
         android:background="#FFFFFF"
         android:padding="12dp"
-        android:inputType="textUri"
-        android:layout_marginBottom="16dp" />
+        android:layout_marginBottom="12dp">
 
-    <Button
-        android:id="@+id/btnSave"
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Özel Kokpit Web Linki (AI Studio vb.):"
+            android:textStyle="bold"
+            android:textColor="#333333"
+            android:layout_marginBottom="6dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/editKokpitUrl"
+                android:layout_width="0dp"
+                android:layout_height="46dp"
+                android:layout_weight="1"
+                android:hint="https://veloce-auto.ai.studio"
+                android:inputType="textUri"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btnSaveKokpit"
+                android:layout_width="wrap_content"
+                android:layout_height="46dp"
+                android:text="Kaydet" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Yeni IPTV Kanalı Ekleme Kartı -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:text="Ayarları Kaydet" />
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="#FFFFFF"
+        android:padding="12dp"
+        android:layout_marginBottom="12dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Yeni IPTV Kanalı Ekle:"
+            android:textStyle="bold"
+            android:textColor="#333333"
+            android:layout_marginBottom="6dp" />
+
+        <EditText
+            android:id="@+id/editChannelName"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:hint="Kanal Adı (Örn: TRT 1)"
+            android:textSize="14sp"
+            android:layout_marginBottom="6dp" />
+
+        <EditText
+            android:id="@+id/editChannelUrl"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:hint="Yayın Linki (https://...m3u8)"
+            android:inputType="textUri"
+            android:textSize="14sp"
+            android:layout_marginBottom="8dp" />
+
+        <Button
+            android:id="@+id/btnAddChannel"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="+ Kanalı Listeye Ekle" />
+    </LinearLayout>
 
     <TextView
-        android:id="@+id/txtStatus"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text=""
-        android:textColor="#2E7D32"
-        android:textSize="14sp"
-        android:layout_marginTop="16dp" />
+        android:text="Kayıtlı Kanallar (Silmek için kanala dokunun):"
+        android:textStyle="bold"
+        android:textColor="#333333"
+        android:layout_marginBottom="6dp" />
+
+    <ListView
+        android:id="@+id/listPhoneChannels"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="#FFFFFF" />
 
 </LinearLayout>
