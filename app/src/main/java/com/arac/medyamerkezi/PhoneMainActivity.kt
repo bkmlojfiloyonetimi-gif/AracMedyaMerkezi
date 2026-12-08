@@ -1,17 +1,16 @@
 package com.arac.medyamerkezi
 
 import android.os.Bundle
-import com.google.android.apps.auto.sdk.CarActivity
+import androidx.appcompat.app.AppCompatActivity
 
-class MainCarActivity : CarActivity() {
+class PhoneMainActivity : AppCompatActivity() {
 
     private var controller: KokpitController? = null
 
-    override fun onCreate(bundle: Bundle?) {
-        super.onCreate(bundle)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
         setContentView(R.layout.layout_tvbox_kokpit)
-        val rootView = findViewById(android.R.id.content)
-        controller = KokpitController(this, rootView)
+        controller = KokpitController(this, window.decorView.rootView)
         controller?.setup()
     }
 
