@@ -4,66 +4,49 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="14dp"
+    android:gravity="center"
+    android:padding="12dp"
     android:background="@drawable/btn_3d_card">
 
-    <!-- Üst İkon Rozeti -->
-    <TextView
-        android:id="@+id/tileIcon"
-        android:layout_width="42dp"
-        android:layout_height="42dp"
-        android:gravity="center"
-        android:text="📺"
-        android:textSize="20sp"
-        android:background="@drawable/btn_3d_card"
-        android:layout_marginBottom="10dp" />
+    <!-- Büyük Yuvarlatılmış Uygulama İkon Kutusu -->
+    <FrameLayout
+        android:id="@+id/tileIconBox"
+        android:layout_width="58dp"
+        android:layout_height="58dp"
+        android:layout_marginBottom="8dp">
 
-    <!-- Orta Başlık + Sağ Ok -->
-    <LinearLayout
+        <TextView
+            android:id="@+id/tileIcon"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="📺"
+            android:textSize="28sp" />
+    </FrameLayout>
+
+    <!-- Uygulama Başlığı -->
+    <TextView
+        android:id="@+id/tileTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:layout_marginBottom="2dp">
+        android:gravity="center"
+        android:text="Canlı TV"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:textColor="#FFFFFF"
+        android:singleLine="true"
+        android:ellipsize="end" />
 
-        <TextView
-            android:id="@+id/tileTitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Canlı TV"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="#0F172A"
-            android:singleLine="true"
-            android:ellipsize="end" />
-
-        <TextView
-            android:id="@+id/tileArrow"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="→"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="#64748B" />
-    </LinearLayout>
-
-    <!-- Alt Açıklama -->
+    <!-- Kısa Alt Bilgi -->
     <TextView
         android:id="@+id/tileSubtitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Xtream &amp; M3U Kanallar"
-        android:textSize="12sp"
-        android:textColor="#64748B"
+        android:gravity="center"
+        android:text="M3U &amp; Xtream"
+        android:textSize="10sp"
+        android:textColor="#94A3B8"
         android:singleLine="true"
         android:ellipsize="end"
-        android:layout_marginBottom="10dp" />
-
-    <!-- Alt Renkli Vurgu Çizgisi -->
-    <View
-        android:id="@+id/tileAccentBar"
-        android:layout_width="36dp"
-        android:layout_height="4dp"
-        android:background="#F59E0B" />
+        android:layout_marginTop="2dp" />
 </LinearLayout>
