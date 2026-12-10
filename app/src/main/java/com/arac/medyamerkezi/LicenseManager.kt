@@ -4,6 +4,13 @@ import android.content.Context
 import android.provider.Settings
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.io.OutputStreamWriter
+import java.net.HttpURLConnection
+import java.net.URL
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 import java.util.Random
 import javax.crypto.Mac
@@ -15,6 +22,8 @@ class LicenseManager(private val context: Context) {
         const val ADMIN_EMAIL = "bkmlojfiloyonetimi@gmail.com"
         private const val SECRET_KEY = "BKM_ARAC_MEDYA_2026_HMAC_SECRET_9941"
         private const val TRIAL_DURATION_MS = 24L * 60L * 60L * 1000L // 24 Saat
+        const val DEFAULT_REMOTE_CONFIG_URL =
+            "https://raw.githubusercontent.com/bkmlojfiloyonetimi-gif/AracMedyaMerkezi/main/remote_config.json"
     }
 
     data class GeneratedLicense(
@@ -24,7 +33,7 @@ class LicenseManager(private val context: Context) {
         val note: String,
         val createdAt: Long,
         val expiresAt: Long,
-        var status: String // "ACTIVE", "REVOKED"
+        var status: String // "UNUSED", "ACTIVE", "REVOKED"
     )
 
     data class AccessStatus(
@@ -68,6 +77,91 @@ class LicenseManager(private val context: Context) {
         return email?.trim()?.equals(ADMIN_EMAIL, ignoreCase = true) == true
     }
 
+    private fun requireAdmin(): Boolean = isAdmin(getLoggedInEmail())
+
+    // =========================================================
+    // MERKEZİ UYGULAMA ADI (YÖNETİCİ YETKİLİ + BULUT SENKRON)
+    // =========================================================
+    fun getAppName(): String {
+        return globalPrefs().getString("global_app_name", "MEDIA CAR")?.takeIf { it.isNotBlank() } ?: "MEDIA CAR"
+    }
+
+    fun setAppName(newName: String): Boolean {
+        if (!requireAdmin()) return false
+        val clean = newName.trim()
+        if (clean.isEmpty()) return false
+        globalPrefs().edit().putString("global_app_name", clean).apply()
+        return true
+    }
+
+    fun getRemoteConfigUrl(): String {
+        return globalPrefs().getString("remote_config_url", DEFAULT_REMOTE_CONFIG_URL)
+            ?.takeIf { it.isNotBlank() } ?: DEFAULT_REMOTE_CONFIG_URL
+    }
+
+    fun setRemoteConfigUrl(url: String): Boolean {
+        if (!requireAdmin()) return false
+        val clean = url.trim()
+        globalPrefs().edit().putString("remote_config_url", clean.ifEmpty { DEFAULT_REMOTE_CONFIG_URL }).apply()
+        return true
+    }
+
+    fun syncRemoteAppName(onUpdated: (String) -> Unit) {
+        val targetUrl = getRemoteConfigUrl()
+        Thread {
+            try {
+                val conn = URL(targetUrl).openConnection() as HttpURLConnection
+                conn.connectTimeout = 6000
+                conn.readTimeout = 6000
+                conn.setRequestProperty("Cache-Control", "no-cache")
+                if (conn.responseCode == 200) {
+                    val body = BufferedReader(InputStreamReader(conn.inputStream)).use { it.readText() }
+                    val json = JSONObject(body)
+                    val remoteName = json.optString("appName", "").trim()
+                    if (remoteName.isNotEmpty() && remoteName != getAppName()) {
+                        globalPrefs().edit().putString("global_app_name", remoteName).apply()
+                        onUpdated(remoteName)
+                    }
+                }
+            } catch (_: Exception) {}
+        }.start()
+    }
+
+    fun pushAppNameToCloud(newName: String, onDone: (Boolean, String) -> Unit) {
+        if (!requireAdmin()) {
+            onDone(false, "Bu işlem için yönetici yetkisi gereklidir.")
+            return
+        }
+        val urlStr = getRemoteConfigUrl()
+        if (!urlStr.contains("script.google.com")) {
+            onDone(true, "Yerel ad güncellendi. Tüm telefonlarda otomatik değişmesi için GitHub'daki remote_config.json dosyasını veya Apps Script bağlantısını güncelleyin.")
+            return
+        }
+        Thread {
+            try {
+                val conn = URL(urlStr).openConnection() as HttpURLConnection
+                conn.requestMethod = "POST"
+                conn.doOutput = true
+                conn.connectTimeout = 8000
+                conn.readTimeout = 8000
+                conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+                val payload = JSONObject().apply {
+                    put("appName", newName)
+                    put("adminEmail", ADMIN_EMAIL)
+                    put("sig", hmacHex("$ADMIN_EMAIL|$newName", "APPNAME"))
+                }
+                OutputStreamWriter(conn.outputStream).use { it.write(payload.toString()) }
+                val ok = conn.responseCode in 200..302
+                onDone(ok, if (ok) "Uygulama adı buluta yayınlandı! Tüm cihazlarda güncellenecek." else "Bulut güncellemesi başarısız (Kod: ${conn.responseCode})")
+            } catch (e: Exception) {
+                onDone(false, "Bulut bağlantısı kurulamadı; sadece bu cihazda güncellendi.")
+            }
+        }.start()
+    }
+
+    // =========================================================
+    // LİSANS & DENEME KONTROLÜ
+    // =========================================================
     private fun ensureTrialStarted(email: String) {
         if (isAdmin(email)) return
         val prefs = userPrefs(email)
@@ -93,7 +187,6 @@ class LicenseManager(private val context: Context) {
 
         val prefs = userPrefs(clean)
 
-        // 1. Kayıtlı Lisans Kontrolü
         val savedKey = prefs.getString("active_license_key", null)
         val savedExp = prefs.getLong("active_license_exp", 0L)
         val savedSig = prefs.getString("active_license_sig", null)
@@ -112,7 +205,6 @@ class LicenseManager(private val context: Context) {
             }
         }
 
-        // 2. 24 Saat Ücretsiz Deneme Kontrolü
         ensureTrialStarted(clean)
         val trialStart = prefs.getLong("trial_start", 0L)
         val trialSig = prefs.getString("trial_sig", "")
@@ -130,8 +222,24 @@ class LicenseManager(private val context: Context) {
         }
     }
 
-    // Yönetici: Müşteri Gmail'ine Özel Benzersiz Anahtar Üretir
-    fun generateLicenseKey(targetEmail: String, planCode: String, note: String): GeneratedLicense {
+    fun getEffectiveStatus(item: GeneratedLicense): String {
+        if (item.status == "REVOKED") return "REVOKED"
+        if (item.expiresAt > 0L && System.currentTimeMillis() > item.expiresAt) return "EXPIRED"
+        if (item.status == "ACTIVE") return "ACTIVE"
+        return "UNUSED"
+    }
+
+    fun formatDate(ms: Long): String {
+        if (ms <= 0L) return "-"
+        return SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Date(ms))
+    }
+
+    fun formatExpiry(item: GeneratedLicense): String {
+        return if (item.expiresAt <= 0L) "Sınırsız" else formatDate(item.expiresAt)
+    }
+
+    fun generateLicenseKey(targetEmail: String, planCode: String, note: String): GeneratedLicense? {
+        if (!requireAdmin()) return null
         val cleanMail = targetEmail.trim().lowercase(Locale.ROOT)
         val chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
         val rnd = Random()
@@ -143,17 +251,16 @@ class LicenseManager(private val context: Context) {
         val exp = when (planCode) {
             "MO01" -> now + 30L * 24 * 60 * 60 * 1000
             "YR01" -> now + 365L * 24 * 60 * 60 * 1000
-            else -> 0L // UNL1 Sınırsız
+            else -> 0L
         }
 
-        val item = GeneratedLicense(key, cleanMail, planCode, note.trim(), now, exp, "ACTIVE")
+        val item = GeneratedLicense(key, cleanMail, planCode, note.trim(), now, exp, "UNUSED")
         val list = getAdminGeneratedLicenses().toMutableList()
         list.add(0, item)
         saveAdminGeneratedLicenses(list)
         return item
     }
 
-    // Anahtarın bu e-posta için geçerli olup olmadığını kriptografik olarak doğrular
     fun verifyKeyForEmail(rawKey: String, email: String): String? {
         val key = rawKey.trim().uppercase(Locale.ROOT)
         val parts = key.split("-")
@@ -167,13 +274,11 @@ class LicenseManager(private val context: Context) {
         return if (providedSig == expectedSig) planCode else null
     }
 
-    // Kullanıcı: Lisans Anahtarını Etkinleştirir
     fun activateLicense(rawKey: String, email: String): Pair<Boolean, String> {
         val cleanMail = email.trim().lowercase(Locale.ROOT)
         val key = rawKey.trim().uppercase(Locale.ROOT)
 
-        // Yönetici iptal listesi kontrolü (aynı cihazda test ediliyorsa)
-        val adminList = getAdminGeneratedLicenses()
+        val adminList = getAdminGeneratedLicenses().toMutableList()
         val found = adminList.firstOrNull { it.key == key }
         if (found != null && found.status == "REVOKED") {
             return Pair(false, "Bu lisans anahtarı yönetici tarafından iptal edilmiş.")
@@ -196,6 +301,11 @@ class LicenseManager(private val context: Context) {
             .putLong("active_license_exp", exp)
             .putString("active_license_sig", sig)
             .apply()
+
+        if (found != null) {
+            found.status = "ACTIVE"
+            saveAdminGeneratedLicenses(adminList)
+        }
 
         val label = when (planCode) {
             "UNL1" -> "Sınırsız"
@@ -220,7 +330,7 @@ class LicenseManager(private val context: Context) {
                         o.optString("note", ""),
                         o.optLong("created", 0L),
                         o.optLong("exp", 0L),
-                        o.optString("status", "ACTIVE")
+                        o.optString("status", "UNUSED")
                     )
                 )
             }
@@ -228,7 +338,7 @@ class LicenseManager(private val context: Context) {
         return result
     }
 
-    fun saveAdminGeneratedLicenses(list: List<GeneratedLicense>) {
+    private fun saveAdminGeneratedLicenses(list: List<GeneratedLicense>) {
         val arr = JSONArray()
         for (it in list) {
             val o = JSONObject()
@@ -244,15 +354,19 @@ class LicenseManager(private val context: Context) {
         globalPrefs().edit().putString("admin_licenses_json", arr.toString()).apply()
     }
 
-    fun revokeLicense(key: String) {
+    fun revokeLicense(key: String): Boolean {
+        if (!requireAdmin()) return false
         val list = getAdminGeneratedLicenses().toMutableList()
         list.firstOrNull { it.key == key }?.status = "REVOKED"
         saveAdminGeneratedLicenses(list)
+        return true
     }
 
-    fun deleteLicense(key: String) {
+    fun deleteLicense(key: String): Boolean {
+        if (!requireAdmin()) return false
         val list = getAdminGeneratedLicenses().filter { it.key != key }
         saveAdminGeneratedLicenses(list)
+        return true
     }
 
     fun formatCountdown(ms: Long): String {
