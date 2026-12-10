@@ -31,7 +31,7 @@
                 android:id="@+id/txtHomeClock"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="14:30"
+                android:text="16:35"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:textColor="#FFFFFF"
@@ -42,7 +42,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Araç Medya Kokpit"
+                android:text="MEDIA CAR"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 android:singleLine="true"
@@ -124,7 +124,7 @@
     </LinearLayout>
 
     <!-- ========================================================= -->
-    <!-- 2. ÇALIŞMA ALANI: ÜST GLOBAL BAR + SOL MENÜ + İÇERİK      -->
+    <!-- 2. ÇALIŞMA ALANI: TEMİZ ÜST BAR + SOL MENÜ + İÇERİK       -->
     <!-- ========================================================= -->
     <LinearLayout
         android:id="@+id/panelWorkspace"
@@ -133,11 +133,11 @@
         android:orientation="vertical"
         android:visibility="gone">
 
-        <!-- HER EKRANDA SABİT ÜST BAR (GERİ + MENÜ + KLAVYE + SES) -->
+        <!-- TEMİZ ÜST BAR (SES KONTROLÜ VİDEO ALTINA TAŞINDI) -->
         <LinearLayout
             android:id="@+id/workspaceTopBar"
             android:layout_width="match_parent"
-            android:layout_height="46dp"
+            android:layout_height="44dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:paddingLeft="8dp"
@@ -152,8 +152,8 @@
                 android:textSize="11sp"
                 android:textStyle="bold"
                 android:textAllCaps="false"
-                android:paddingLeft="10dp"
-                android:paddingRight="10dp"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
                 android:layout_marginRight="6dp" />
 
             <Button
@@ -161,9 +161,10 @@
                 android:layout_width="38dp"
                 android:layout_height="34dp"
                 android:text="⊞"
-                android:textSize="14sp"
+                android:textSize="15sp"
                 android:textColor="#FFFFFF"
-                android:layout_marginRight="8dp" />
+                android:padding="0dp"
+                android:layout_marginRight="10dp" />
 
             <TextView
                 android:id="@+id/txtWorkspaceTitle"
@@ -177,6 +178,19 @@
                 android:ellipsize="end" />
 
             <Button
+                android:id="@+id/btnWebCredentials"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:text="🔑 Beni Hatırla"
+                android:textSize="11sp"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:paddingLeft="10dp"
+                android:paddingRight="10dp"
+                android:layout_marginRight="6dp"
+                android:visibility="gone" />
+
+            <Button
                 android:id="@+id/btnGlobalKeyboard"
                 android:layout_width="wrap_content"
                 android:layout_height="34dp"
@@ -184,53 +198,7 @@
                 android:textSize="11sp"
                 android:textAllCaps="false"
                 android:paddingLeft="10dp"
-                android:paddingRight="10dp"
-                android:layout_marginRight="6dp" />
-
-            <!-- GLOBAL SES KONTROLÜ -->
-            <Button
-                android:id="@+id/btnGlobalMute"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
-                android:text="🔊"
-                android:textSize="13sp"
-                android:padding="0dp"
-                android:layout_marginRight="3dp" />
-
-            <Button
-                android:id="@+id/btnVolDown"
-                android:layout_width="30dp"
-                android:layout_height="34dp"
-                android:text="−"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:padding="0dp" />
-
-            <SeekBar
-                android:id="@+id/seekGlobalVolume"
-                android:layout_width="76dp"
-                android:layout_height="wrap_content"
-                android:max="100"
-                android:progress="80" />
-
-            <Button
-                android:id="@+id/btnVolUp"
-                android:layout_width="30dp"
-                android:layout_height="34dp"
-                android:text="+"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:padding="0dp"
-                android:layout_marginRight="4dp" />
-
-            <TextView
-                android:id="@+id/txtVolPercent"
-                android:layout_width="34dp"
-                android:layout_height="wrap_content"
-                android:text="%80"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                android:gravity="center" />
+                android:paddingRight="10dp" />
         </LinearLayout>
 
         <View
@@ -260,7 +228,7 @@
                     android:id="@+id/txtClock"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="14:30"
+                    android:text="16:35"
                     android:textSize="13sp"
                     android:textStyle="bold"
                     android:gravity="center"
@@ -278,76 +246,109 @@
                         android:orientation="vertical">
 
                         <Button
-                            android:id="@+id/navTv"
-                            android:layout_width="match_parent"
-                            android:layout_height="46dp"
-                            android:text="📺\nTV"
-                            android:textSize="9sp"
-                            android:textStyle="bold"
-                            android:textAllCaps="false"
-                            android:padding="2dp"
-                            android:layout_marginBottom="5dp" />
-
-                        <Button
                             android:id="@+id/navYoutube"
                             android:layout_width="match_parent"
-                            android:layout_height="46dp"
-                            android:text="▶\nYouTube"
+                            android:layout_height="44dp"
+                            android:text="YouTube"
                             android:textSize="9sp"
                             android:textStyle="bold"
                             android:textAllCaps="false"
                             android:padding="2dp"
-                            android:layout_marginBottom="5dp" />
+                            android:layout_marginBottom="4dp" />
+
+                        <Button
+                            android:id="@+id/navYtKids"
+                            android:layout_width="match_parent"
+                            android:layout_height="44dp"
+                            android:text="YT Kids"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:textAllCaps="false"
+                            android:padding="2dp"
+                            android:layout_marginBottom="4dp" />
+
+                        <Button
+                            android:id="@+id/navTv"
+                            android:layout_width="match_parent"
+                            android:layout_height="44dp"
+                            android:text="Canlı TV"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:textAllCaps="false"
+                            android:padding="2dp"
+                            android:layout_marginBottom="4dp" />
+
+                        <Button
+                            android:id="@+id/navNetflix"
+                            android:layout_width="match_parent"
+                            android:layout_height="44dp"
+                            android:text="Netflix"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:textAllCaps="false"
+                            android:padding="2dp"
+                            android:layout_marginBottom="4dp" />
+
+                        <Button
+                            android:id="@+id/navBein"
+                            android:layout_width="match_parent"
+                            android:layout_height="44dp"
+                            android:text="beIN"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:textAllCaps="false"
+                            android:padding="2dp"
+                            android:layout_marginBottom="4dp" />
 
                         <Button
                             android:id="@+id/navChrome"
                             android:layout_width="match_parent"
-                            android:layout_height="46dp"
-                            android:text="🌐\nChrome"
+                            android:layout_height="44dp"
+                            android:text="Chrome"
                             android:textSize="9sp"
                             android:textStyle="bold"
                             android:textAllCaps="false"
                             android:padding="2dp"
-                            android:layout_marginBottom="5dp" />
+                            android:layout_marginBottom="4dp" />
 
                         <Button
                             android:id="@+id/navGallery"
                             android:layout_width="match_parent"
-                            android:layout_height="46dp"
-                            android:text="📁\nGaleri"
+                            android:layout_height="44dp"
+                            android:text="Galeri"
                             android:textSize="9sp"
                             android:textStyle="bold"
                             android:textAllCaps="false"
                             android:padding="2dp"
-                            android:layout_marginBottom="5dp" />
+                            android:layout_marginBottom="4dp" />
 
                         <Button
                             android:id="@+id/navMirror"
                             android:layout_width="match_parent"
-                            android:layout_height="46dp"
-                            android:text="📲\nYansıt"
+                            android:layout_height="44dp"
+                            android:text="Yansıt"
                             android:textSize="9sp"
                             android:textStyle="bold"
                             android:textAllCaps="false"
                             android:padding="2dp"
-                            android:layout_marginBottom="5dp" />
+                            android:layout_marginBottom="4dp" />
 
                         <Button
                             android:id="@+id/navKokpit"
                             android:layout_width="match_parent"
-                            android:layout_height="46dp"
-                            android:text="🚗\nKokpit"
+                            android:layout_height="44dp"
+                            android:text="Kokpit"
                             android:textSize="9sp"
                             android:textStyle="bold"
                             android:textAllCaps="false"
                             android:padding="2dp"
-                            android:layout_marginBottom="5dp" />
+                            android:layout_marginBottom="4dp" />
 
                         <Button
                             android:id="@+id/navSettings"
                             android:layout_width="match_parent"
-                            android:layout_height="46dp"
-                            android:text="⚙\nAyarlar"
+                            android:layout_height="44dp"
+                            android:text="Ayarlar"
                             android:textSize="9sp"
                             android:textStyle="bold"
                             android:textAllCaps="false"
@@ -368,7 +369,7 @@
                 android:layout_height="match_parent"
                 android:layout_weight="1">
 
-                <!-- A. CANLI TV / IPTV PANELİ (RESİM 1 DÜZENİ: SOL VİDEO, SAĞ KANAL LİSTESİ) -->
+                <!-- A. CANLI TV / IPTV PANELİ -->
                 <LinearLayout
                     android:id="@+id/panelTv"
                     android:layout_width="match_parent"
@@ -389,10 +390,10 @@
                         <LinearLayout
                             android:id="@+id/tvTopBar"
                             android:layout_width="match_parent"
-                            android:layout_height="38dp"
+                            android:layout_height="36dp"
                             android:orientation="horizontal"
                             android:gravity="center_vertical"
-                            android:layout_marginBottom="6dp">
+                            android:layout_marginBottom="5dp">
 
                             <TextView
                                 android:id="@+id/txtNowPlaying"
@@ -406,29 +407,38 @@
                                 android:ellipsize="end" />
 
                             <Button
+                                android:id="@+id/btnFavCurrent"
+                                android:layout_width="36dp"
+                                android:layout_height="32dp"
+                                android:text="☆"
+                                android:textSize="16sp"
+                                android:gravity="center"
+                                android:padding="0dp"
+                                android:layout_marginRight="5dp" />
+
+                            <Button
                                 android:id="@+id/btnResizeMode"
                                 android:layout_width="wrap_content"
                                 android:layout_height="32dp"
                                 android:text="📐 Sığdır"
                                 android:textSize="11sp"
                                 android:textAllCaps="false"
-                                android:paddingLeft="10dp"
-                                android:paddingRight="10dp"
-                                android:layout_marginRight="6dp" />
+                                android:paddingLeft="9dp"
+                                android:paddingRight="9dp"
+                                android:layout_marginRight="5dp" />
 
                             <Button
-                                android:id="@+id/btnFullscreen"
+                                android:id="@+id/btnQuickAddIptv"
                                 android:layout_width="wrap_content"
                                 android:layout_height="32dp"
-                                android:text="⛶ Tam Ekran"
+                                android:text="+ M3U"
                                 android:textSize="11sp"
-                                android:textAllCaps="false"
                                 android:textColor="#FFFFFF"
-                                android:paddingLeft="10dp"
-                                android:paddingRight="10dp" />
+                                android:paddingLeft="9dp"
+                                android:paddingRight="9dp" />
                         </LinearLayout>
 
-                        <!-- Video Çerçevesi + Zapping Animasyonu -->
+                        <!-- Video Çerçevesi + Zapping Kartı -->
                         <FrameLayout
                             android:layout_width="match_parent"
                             android:layout_height="0dp"
@@ -440,30 +450,40 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent" />
 
-                            <!-- Kanal Zapping Yüklenme Efekti -->
+                            <!-- Resim 1 Tarzı Zapping Yüklenme Kartı -->
                             <LinearLayout
                                 android:id="@+id/tvZappingOverlay"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
                                 android:orientation="vertical"
                                 android:gravity="center"
-                                android:background="#CC090D16"
+                                android:background="#D9090D16"
                                 android:visibility="gone">
 
-                                <ProgressBar
-                                    android:layout_width="44dp"
-                                    android:layout_height="44dp"
-                                    android:indeterminate="true"
-                                    android:layout_marginBottom="10dp" />
-
-                                <TextView
-                                    android:id="@+id/txtZappingChannel"
+                                <LinearLayout
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Yayın bağlanıyor..."
-                                    android:textSize="15sp"
-                                    android:textStyle="bold"
-                                    android:textColor="#FFFFFF" />
+                                    android:orientation="vertical"
+                                    android:gravity="center"
+                                    android:padding="18dp"
+                                    android:background="@drawable/btn_3d_card_night">
+
+                                    <ProgressBar
+                                        android:layout_width="36dp"
+                                        android:layout_height="36dp"
+                                        android:indeterminate="true"
+                                        android:layout_marginBottom="8dp" />
+
+                                    <TextView
+                                        android:id="@+id/txtZappingChannel"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:gravity="center"
+                                        android:text="Yayın akışı hazırlanıyor..."
+                                        android:textSize="14sp"
+                                        android:textStyle="bold"
+                                        android:textColor="#FFFFFF" />
+                                </LinearLayout>
                             </LinearLayout>
 
                             <Button
@@ -481,11 +501,11 @@
                                 android:visibility="gone" />
                         </FrameLayout>
 
-                        <!-- Oynatıcı Alt Kontrol Barı -->
+                        <!-- RESİM 1 & 2 TARZI ALT OYNATICI VE SES KONTROL PANELİ -->
                         <LinearLayout
                             android:id="@+id/playerBottomBar"
                             android:layout_width="match_parent"
-                            android:layout_height="42dp"
+                            android:layout_height="46dp"
                             android:orientation="horizontal"
                             android:gravity="center_vertical"
                             android:paddingLeft="6dp"
@@ -494,48 +514,86 @@
 
                             <Button
                                 android:id="@+id/btnPrevChannel"
-                                android:layout_width="0dp"
+                                android:layout_width="36dp"
                                 android:layout_height="34dp"
-                                android:layout_weight="1"
-                                android:text="⏮ Önceki"
-                                android:textSize="11sp"
-                                android:textAllCaps="false"
+                                android:text="⏮"
+                                android:gravity="center"
+                                android:padding="0dp"
                                 android:layout_marginRight="4dp" />
 
                             <Button
                                 android:id="@+id/btnPlayPauseTv"
-                                android:layout_width="0dp"
+                                android:layout_width="38dp"
                                 android:layout_height="34dp"
-                                android:layout_weight="1"
-                                android:text="⏸ Duraklat"
-                                android:textSize="11sp"
-                                android:textAllCaps="false"
+                                android:text="⏸"
+                                android:textColor="#FFFFFF"
+                                android:gravity="center"
+                                android:padding="0dp"
                                 android:layout_marginRight="4dp" />
 
                             <Button
                                 android:id="@+id/btnNextChannel"
+                                android:layout_width="36dp"
+                                android:layout_height="34dp"
+                                android:text="⏭"
+                                android:gravity="center"
+                                android:padding="0dp"
+                                android:layout_marginRight="8dp" />
+
+                            <!-- Video Altı Ses Kontrolü -->
+                            <Button
+                                android:id="@+id/btnTvMute"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:text="🔊"
+                                android:gravity="center"
+                                android:padding="0dp"
+                                android:layout_marginRight="3dp" />
+
+                            <Button
+                                android:id="@+id/btnTvVolDown"
+                                android:layout_width="28dp"
+                                android:layout_height="34dp"
+                                android:text="−"
+                                android:textStyle="bold"
+                                android:gravity="center"
+                                android:padding="0dp" />
+
+                            <SeekBar
+                                android:id="@+id/seekTvVolume"
                                 android:layout_width="0dp"
-                                android:layout_height="34dp"
+                                android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="Sonraki ⏭"
-                                android:textSize="11sp"
-                                android:textAllCaps="false"
-                                android:layout_marginRight="4dp" />
+                                android:max="100"
+                                android:progress="80" />
 
                             <Button
-                                android:id="@+id/btnFavCurrent"
-                                android:layout_width="42dp"
+                                android:id="@+id/btnTvVolUp"
+                                android:layout_width="28dp"
                                 android:layout_height="34dp"
-                                android:text="☆"
-                                android:textSize="16sp"
+                                android:text="+"
+                                android:textStyle="bold"
+                                android:gravity="center"
+                                android:padding="0dp"
                                 android:layout_marginRight="4dp" />
 
+                            <TextView
+                                android:id="@+id/txtTvVolPercent"
+                                android:layout_width="34dp"
+                                android:layout_height="wrap_content"
+                                android:text="%80"
+                                android:textSize="11sp"
+                                android:textStyle="bold"
+                                android:gravity="center"
+                                android:layout_marginRight="6dp" />
+
                             <Button
-                                android:id="@+id/btnQuickAddIptv"
+                                android:id="@+id/btnFullscreen"
                                 android:layout_width="wrap_content"
                                 android:layout_height="34dp"
-                                android:text="+ M3U"
+                                android:text="⛶ Tam"
                                 android:textSize="11sp"
+                                android:textAllCaps="false"
                                 android:textColor="#FFFFFF"
                                 android:paddingLeft="10dp"
                                 android:paddingRight="10dp" />
@@ -553,7 +611,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="36dp"
                             android:orientation="horizontal"
-                            android:layout_marginBottom="6dp">
+                            android:layout_marginBottom="5dp">
 
                             <EditText
                                 android:id="@+id/editChannelSearch"
@@ -581,7 +639,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="34dp"
                             android:scrollbars="none"
-                            android:layout_marginBottom="6dp">
+                            android:layout_marginBottom="5dp">
 
                             <LinearLayout
                                 android:id="@+id/playlistChipsContainer"
@@ -694,7 +752,7 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- C. EKRAN YANSITMA PANELİ (TELEFONDA SONSUZ AYNA ENGELLENDİ) -->
+                <!-- C. EKRAN YANSITMA PANELİ -->
                 <LinearLayout
                     android:id="@+id/panelMirror"
                     android:layout_width="match_parent"
@@ -748,13 +806,11 @@
                         android:layout_height="0dp"
                         android:layout_weight="1">
 
-                        <!-- Sadece Araç Ekranında Aktif Olan Canlı Görüntü Yüzeyi -->
                         <SurfaceView
                             android:id="@+id/mirrorSurfaceView"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent" />
 
-                        <!-- Telefon Ekranında Sonsuz Ayna Yerine Gösterilen Bilgi Kartı -->
                         <LinearLayout
                             android:id="@+id/mirrorPhoneInfoCard"
                             android:layout_width="match_parent"
@@ -782,7 +838,7 @@
                     </FrameLayout>
                 </LinearLayout>
 
-                <!-- D. WEB / YOUTUBE / CHROME / KOKPİT PANELİ -->
+                <!-- D. WEB / YOUTUBE / YT KIDS / NETFLIX / BEIN / CHROME PANELİ -->
                 <LinearLayout
                     android:id="@+id/panelWeb"
                     android:layout_width="match_parent"
@@ -850,9 +906,65 @@
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
                         android:layout_weight="1" />
+
+                    <!-- YOUTUBE & WEB ALT SES KONTROL BARI -->
+                    <LinearLayout
+                        android:id="@+id/webBottomMediaBar"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingLeft="10dp"
+                        android:paddingRight="10dp">
+
+                        <Button
+                            android:id="@+id/btnWebMute"
+                            android:layout_width="34dp"
+                            android:layout_height="32dp"
+                            android:text="🔊"
+                            android:gravity="center"
+                            android:padding="0dp"
+                            android:layout_marginRight="4dp" />
+
+                        <Button
+                            android:id="@+id/btnWebVolDown"
+                            android:layout_width="30dp"
+                            android:layout_height="32dp"
+                            android:text="−"
+                            android:textStyle="bold"
+                            android:gravity="center"
+                            android:padding="0dp" />
+
+                        <SeekBar
+                            android:id="@+id/seekWebVolume"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:max="100"
+                            android:progress="80" />
+
+                        <Button
+                            android:id="@+id/btnWebVolUp"
+                            android:layout_width="30dp"
+                            android:layout_height="32dp"
+                            android:text="+"
+                            android:textStyle="bold"
+                            android:gravity="center"
+                            android:padding="0dp"
+                            android:layout_marginRight="4dp" />
+
+                        <TextView
+                            android:id="@+id/txtWebVolPercent"
+                            android:layout_width="38dp"
+                            android:layout_height="wrap_content"
+                            android:text="%80"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:gravity="center" />
+                    </LinearLayout>
                 </LinearLayout>
 
-                <!-- E. MODERN AYARLAR PANELİ (M3U / XTREAM / TEMA / LİSANS & YÖNETİCİ / GENEL) -->
+                <!-- E. AYARLAR PANELİ -->
                 <LinearLayout
                     android:id="@+id/panelSettings"
                     android:layout_width="match_parent"
@@ -861,7 +973,6 @@
                     android:padding="10dp"
                     android:visibility="gone">
 
-                    <!-- Ayar Sekmeleri -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="38dp"
@@ -918,7 +1029,7 @@
                             android:textAllCaps="false" />
                     </LinearLayout>
 
-                    <!-- Sekme 1: M3U Listeleri -->
+                    <!-- Sekme 1: M3U Listeleri (SİL BUTONU + ONAY) -->
                     <LinearLayout
                         android:id="@+id/secM3u"
                         android:layout_width="match_parent"
@@ -962,12 +1073,17 @@
                                 android:paddingRight="14dp" />
                         </LinearLayout>
 
-                        <ListView
-                            android:id="@+id/listSettingsPlaylists"
+                        <ScrollView
                             android:layout_width="match_parent"
                             android:layout_height="0dp"
-                            android:layout_weight="1"
-                            android:dividerHeight="4dp" />
+                            android:layout_weight="1">
+
+                            <LinearLayout
+                                android:id="@+id/settingsPlaylistsContainer"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical" />
+                        </ScrollView>
                     </LinearLayout>
 
                     <!-- Sekme 2: Xtream Codes -->
@@ -1051,7 +1167,7 @@
                             android:padding="6dp" />
                     </ScrollView>
 
-                    <!-- Sekme 4: Lisans, Gmail ve Yönetici Paneli (RESİM 2) -->
+                    <!-- Sekme 4: Lisans & Yönetici Paneli -->
                     <ScrollView
                         android:id="@+id/secLicense"
                         android:layout_width="match_parent"
@@ -1066,7 +1182,6 @@
                             android:orientation="vertical"
                             android:padding="10dp">
 
-                            <!-- Lisans Durum Kartı -->
                             <LinearLayout
                                 android:id="@+id/licStatusCard"
                                 android:layout_width="match_parent"
@@ -1107,7 +1222,6 @@
                                     android:textStyle="bold" />
                             </LinearLayout>
 
-                            <!-- Anahtar Aktivasyon Alanı -->
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
@@ -1143,7 +1257,6 @@
                                     android:paddingRight="14dp" />
                             </LinearLayout>
 
-                            <!-- Bağlı Gmail Hesabı Kartı -->
                             <LinearLayout
                                 android:id="@+id/accountCard"
                                 android:layout_width="match_parent"
@@ -1173,7 +1286,7 @@
                                     android:paddingRight="12dp" />
                             </LinearLayout>
 
-                            <!-- YÖNETİCİ LİSANS ÜRETİM PANELİ (SADECE bkmlojfiloyonetimi@gmail.com GÖRÜR) -->
+                            <!-- YÖNETİCİ PANELİ -->
                             <LinearLayout
                                 android:id="@+id/adminPanelBox"
                                 android:layout_width="match_parent"
@@ -1334,41 +1447,50 @@
                                 android:id="@+id/btnGoogleSignIn"
                                 android:layout_width="match_parent"
                                 android:layout_height="42dp"
-                                android:text="👤 YouTube &amp; Chrome Google Oturumu Aç"
+                                android:text="👤 Gmail ile YouTube &amp; Chrome Oturumu Aç"
                                 android:textAllCaps="false"
                                 android:textColor="#FFFFFF"
                                 android:layout_marginBottom="12dp" />
 
-                            <TextView
-                                android:id="@+id/txtKokpitLabel"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Özel Kokpit Web Linki:"
-                                android:textStyle="bold"
-                                android:layout_marginBottom="6dp" />
-
+                            <!-- SADECE YÖNETİCİNİN GÖREBİLECEĞİ ÖZEL KOKPİT LİNKİ -->
                             <LinearLayout
+                                android:id="@+id/adminKokpitConfigBox"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:orientation="horizontal"
-                                android:layout_marginBottom="12dp">
+                                android:orientation="vertical"
+                                android:layout_marginBottom="12dp"
+                                android:visibility="gone">
 
-                                <EditText
-                                    android:id="@+id/editKokpitUrl"
-                                    android:layout_width="0dp"
-                                    android:layout_height="42dp"
-                                    android:layout_weight="1"
-                                    android:hint="https://veloce-auto.ai.studio"
-                                    android:inputType="textUri"
-                                    android:padding="10dp" />
-
-                                <Button
-                                    android:id="@+id/btnSaveKokpit"
+                                <TextView
+                                    android:id="@+id/txtKokpitLabel"
                                     android:layout_width="wrap_content"
-                                    android:layout_height="42dp"
-                                    android:text="Kaydet"
-                                    android:textColor="#FFFFFF"
-                                    android:layout_marginLeft="8dp" />
+                                    android:layout_height="wrap_content"
+                                    android:text="🛡 Özel Kokpit Web Linki (Yöneticiye Özel):"
+                                    android:textStyle="bold"
+                                    android:layout_marginBottom="6dp" />
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="horizontal">
+
+                                    <EditText
+                                        android:id="@+id/editKokpitUrl"
+                                        android:layout_width="0dp"
+                                        android:layout_height="42dp"
+                                        android:layout_weight="1"
+                                        android:hint="https://veloce-auto.ai.studio"
+                                        android:inputType="textUri"
+                                        android:padding="10dp" />
+
+                                    <Button
+                                        android:id="@+id/btnSaveKokpit"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="42dp"
+                                        android:text="Kaydet"
+                                        android:textColor="#FFFFFF"
+                                        android:layout_marginLeft="8dp" />
+                                </LinearLayout>
                             </LinearLayout>
 
                             <Button
@@ -1421,7 +1543,7 @@
                 android:id="@+id/txtGateTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="🚗 Araç Medya Kokpit"
+                android:text="🚗 MEDIA CAR Kokpit"
                 android:textSize="20sp"
                 android:textStyle="bold"
                 android:gravity="center"
@@ -1431,12 +1553,11 @@
                 android:id="@+id/txtGateSubtitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Devam etmek için Gmail adresinizle giriş yapın. İlk girişte 24 saat ücretsiz deneme başlar."
+                android:text="Devam etmek için Gmail adresinizle giriş yapın. Her kullanıcının ayarları ve YouTube/Chrome oturumu ayrı saklanır."
                 android:textSize="12sp"
                 android:gravity="center"
                 android:layout_marginBottom="14dp" />
 
-            <!-- Gmail Giriş Bölümü -->
             <LinearLayout
                 android:id="@+id/gateLoginSection"
                 android:layout_width="match_parent"
@@ -1471,13 +1592,12 @@
                     android:id="@+id/btnGateContinue"
                     android:layout_width="match_parent"
                     android:layout_height="46dp"
-                    android:text="Gmail ile Giriş Yap ve Başlat"
+                    android:text="Gmail ile Giriş Yap (YouTube &amp; Chrome Bağla)"
                     android:textAllCaps="false"
                     android:textStyle="bold"
                     android:textColor="#FFFFFF" />
             </LinearLayout>
 
-            <!-- Süre Doldu / Lisans Kilit Bölümü -->
             <LinearLayout
                 android:id="@+id/gateLockSection"
                 android:layout_width="match_parent"
