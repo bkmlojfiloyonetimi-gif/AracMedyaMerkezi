@@ -5,39 +5,57 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingLeft="10dp"
+    android:paddingLeft="8dp"
     android:paddingRight="6dp"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp"
+    android:paddingTop="7dp"
+    android:paddingBottom="7dp"
     android:background="@drawable/bg_channel_item">
 
+    <!-- Renkli Kanal Rozeti -->
     <TextView
-        android:id="@+id/txtChIndex"
-        android:layout_width="30dp"
-        android:layout_height="26dp"
+        android:id="@+id/txtChBadge"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
         android:gravity="center"
-        android:text="01"
+        android:text="TV"
         android:textSize="11sp"
         android:textStyle="bold"
-        android:textColor="#2563EB"
-        android:background="#EFF6FF"
+        android:textColor="#FFFFFF"
         android:layout_marginRight="8dp" />
 
-    <TextView
-        android:id="@+id/txtChName"
+    <!-- Kanal Adı ve Liste Bilgisi -->
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:text="Kanal Adı"
-        android:textSize="13sp"
-        android:textStyle="bold"
-        android:textColor="#0F172A"
-        android:singleLine="true"
-        android:ellipsize="end" />
+        android:orientation="vertical">
 
+        <TextView
+            android:id="@+id/txtChName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Kanal Adı"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="#0F172A"
+            android:singleLine="true"
+            android:ellipsize="end" />
+
+        <TextView
+            android:id="@+id/txtChSub"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Canlı Yayın"
+            android:textSize="10sp"
+            android:textColor="#64748B"
+            android:singleLine="true"
+            android:ellipsize="end" />
+    </LinearLayout>
+
+    <!-- Favori Yıldızı -->
     <TextView
         android:id="@+id/btnFavStar"
-        android:layout_width="36dp"
+        android:layout_width="34dp"
         android:layout_height="34dp"
         android:gravity="center"
         android:text="☆"
