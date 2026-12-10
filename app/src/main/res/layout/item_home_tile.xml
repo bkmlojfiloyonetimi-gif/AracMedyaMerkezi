@@ -5,48 +5,27 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center"
-    android:padding="12dp"
+    android:padding="10dp"
     android:background="@drawable/btn_3d_card">
 
-    <!-- Büyük Yuvarlatılmış Uygulama İkon Kutusu -->
-    <FrameLayout
-        android:id="@+id/tileIconBox"
-        android:layout_width="58dp"
-        android:layout_height="58dp"
-        android:layout_marginBottom="8dp">
+    <!-- Canlı Gerçek Uygulama Amblemi -->
+    <ImageView
+        android:id="@+id/tileIconImg"
+        android:layout_width="62dp"
+        android:layout_height="62dp"
+        android:scaleType="fitCenter"
+        android:layout_marginBottom="8dp" />
 
-        <TextView
-            android:id="@+id/tileIcon"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:text="📺"
-            android:textSize="28sp" />
-    </FrameLayout>
-
-    <!-- Uygulama Başlığı -->
+    <!-- Net Tek Satır Uygulama Adı -->
     <TextView
         android:id="@+id/tileTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:text="Canlı TV"
+        android:text="YouTube"
         android:textSize="14sp"
         android:textStyle="bold"
         android:textColor="#FFFFFF"
         android:singleLine="true"
         android:ellipsize="end" />
-
-    <!-- Kısa Alt Bilgi -->
-    <TextView
-        android:id="@+id/tileSubtitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:text="M3U &amp; Xtream"
-        android:textSize="10sp"
-        android:textColor="#94A3B8"
-        android:singleLine="true"
-        android:ellipsize="end"
-        android:layout_marginTop="2dp" />
 </LinearLayout>
