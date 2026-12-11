@@ -30,33 +30,24 @@ object AppIcons {
                 drawGradRect(c, bgRect, r, 0xFFFF2A2A.toInt(), 0xFFB90000.toInt())
                 p.color = Color.WHITE
                 val path = Path().apply {
-                    moveTo(w * 0.40f, h * 0.30f)
-                    lineTo(w * 0.72f, h * 0.50f)
-                    lineTo(w * 0.40f, h * 0.70f)
-                    close()
+                    moveTo(w * 0.40f, h * 0.30f); lineTo(w * 0.72f, h * 0.50f); lineTo(w * 0.40f, h * 0.70f); close()
                 }
                 c.drawPath(path, p)
             }
             "ytkids" -> {
                 drawGradRect(c, bgRect, r, 0xFFFF3B30.toInt(), 0xFFFF9500.toInt())
                 p.color = Color.WHITE
-                val inner = RectF(w * 0.16f, h * 0.22f, w * 0.84f, h * 0.72f)
-                c.drawRoundRect(inner, w * 0.14f, w * 0.14f, p)
+                c.drawRoundRect(RectF(w * 0.16f, h * 0.22f, w * 0.84f, h * 0.72f), w * 0.14f, w * 0.14f, p)
                 p.color = 0xFFE11D48.toInt()
                 val play = Path().apply {
-                    moveTo(w * 0.44f, h * 0.35f)
-                    lineTo(w * 0.64f, h * 0.47f)
-                    lineTo(w * 0.44f, h * 0.59f)
-                    close()
+                    moveTo(w * 0.44f, h * 0.35f); lineTo(w * 0.64f, h * 0.47f); lineTo(w * 0.44f, h * 0.59f); close()
                 }
                 c.drawPath(play, p)
                 drawCenteredText(c, "KIDS", w * 0.5f, h * 0.88f, w * 0.19f, Color.WHITE)
             }
             "tv" -> {
                 drawGradRect(c, bgRect, r, 0xFF2563EB.toInt(), 0xFF1E3A8A.toInt())
-                p.color = Color.WHITE
-                p.style = Paint.Style.STROKE
-                p.strokeWidth = w * 0.06f
+                p.color = Color.WHITE; p.style = Paint.Style.STROKE; p.strokeWidth = w * 0.06f
                 c.drawRoundRect(RectF(w * 0.18f, h * 0.24f, w * 0.82f, h * 0.68f), w * 0.10f, w * 0.10f, p)
                 p.style = Paint.Style.FILL
                 c.drawRoundRect(RectF(w * 0.36f, h * 0.74f, w * 0.64f, h * 0.80f), w * 0.03f, w * 0.03f, p)
@@ -71,11 +62,8 @@ object AppIcons {
                 c.drawRect(w * 0.59f, h * 0.20f, w * 0.72f, h * 0.80f, p)
                 p.color = 0xFFE50914.toInt()
                 val diag = Path().apply {
-                    moveTo(w * 0.28f, h * 0.20f)
-                    lineTo(w * 0.41f, h * 0.20f)
-                    lineTo(w * 0.72f, h * 0.80f)
-                    lineTo(w * 0.59f, h * 0.80f)
-                    close()
+                    moveTo(w * 0.28f, h * 0.20f); lineTo(w * 0.41f, h * 0.20f)
+                    lineTo(w * 0.72f, h * 0.80f); lineTo(w * 0.59f, h * 0.80f); close()
                 }
                 c.drawPath(diag, p)
             }
@@ -85,6 +73,79 @@ object AppIcons {
                 p.color = 0xFF38BDF8.toInt()
                 c.drawRoundRect(RectF(w * 0.28f, h * 0.62f, w * 0.72f, h * 0.66f), w * 0.02f, w * 0.02f, p)
                 drawCenteredText(c, "CONNECT", w * 0.5f, h * 0.80f, w * 0.13f, 0xFFE9D5FF.toInt())
+            }
+            "facebook" -> {
+                drawGradRect(c, bgRect, r, 0xFF1877F2.toInt(), 0xFF0E4FA8.toInt())
+                drawCenteredText(c, "f", w * 0.54f, h * 0.82f, w * 0.78f, Color.WHITE)
+            }
+            "instagram" -> {
+                drawGradRect(c, bgRect, r, 0xFFF58529.toInt(), 0xFF8134AF.toInt())
+                p.color = Color.WHITE; p.style = Paint.Style.STROKE; p.strokeWidth = w * 0.07f
+                c.drawRoundRect(RectF(w * 0.22f, h * 0.22f, w * 0.78f, h * 0.78f), w * 0.16f, w * 0.16f, p)
+                c.drawCircle(w * 0.50f, h * 0.50f, w * 0.14f, p)
+                p.style = Paint.Style.FILL
+                c.drawCircle(w * 0.67f, h * 0.33f, w * 0.045f, p)
+            }
+            "tiktok" -> {
+                drawGradRect(c, bgRect, r, 0xFF18181B.toInt(), 0xFF050507.toInt())
+                drawCenteredText(c, "♪", w * 0.47f, h * 0.69f, w * 0.58f, 0xFF25F4EE.toInt())
+                drawCenteredText(c, "♪", w * 0.53f, h * 0.73f, w * 0.58f, 0xFFFE2C55.toInt())
+                drawCenteredText(c, "♪", w * 0.50f, h * 0.71f, w * 0.58f, Color.WHITE)
+            }
+            "mackolik" -> {
+                drawGradRect(c, bgRect, r, 0xFF0055A5.toInt(), 0xFF002B5B.toInt())
+                p.color = 0xFFFFCC00.toInt()
+                c.drawCircle(w * 0.50f, h * 0.34f, w * 0.14f, p)
+                drawCenteredText(c, "m", w * 0.50f, h * 0.41f, w * 0.22f, 0xFF002B5B.toInt())
+                drawCenteredText(c, "MAÇKOLİK", w * 0.50f, h * 0.76f, w * 0.15f, Color.WHITE)
+            }
+            "tod" -> {
+                drawGradRect(c, bgRect, r, 0xFFFFB800.toInt(), 0xFFFF6A00.toInt())
+                drawCenteredText(c, "TOD", w * 0.50f, h * 0.62f, w * 0.36f, 0xFF111827.toInt())
+            }
+            "disney" -> {
+                drawGradRect(c, bgRect, r, 0xFF113CCF.toInt(), 0xFF06154F.toInt())
+                p.color = 0xFF38BDF8.toInt(); p.style = Paint.Style.STROKE; p.strokeWidth = w * 0.045f
+                c.drawArc(RectF(w * 0.18f, h * 0.16f, w * 0.82f, h * 0.66f), 200f, 140f, false, p)
+                p.style = Paint.Style.FILL
+                drawCenteredText(c, "Disney+", w * 0.50f, h * 0.64f, w * 0.22f, Color.WHITE)
+            }
+            "mubi" -> {
+                drawGradRect(c, bgRect, r, 0xFF001489.toInt(), 0xFF000B4F.toInt())
+                p.color = Color.WHITE
+                val rDot = w * 0.065f
+                c.drawCircle(w * 0.34f, h * 0.34f, rDot, p)
+                c.drawCircle(w * 0.50f, h * 0.34f, rDot, p)
+                c.drawCircle(w * 0.34f, h * 0.50f, rDot, p)
+                c.drawCircle(w * 0.50f, h * 0.50f, rDot, p)
+                c.drawCircle(w * 0.66f, h * 0.42f, rDot, p)
+                drawCenteredText(c, "MUBI", w * 0.50f, h * 0.78f, w * 0.19f, Color.WHITE)
+            }
+            "prime" -> {
+                drawGradRect(c, bgRect, r, 0xFF00A8E1.toInt(), 0xFF005B8F.toInt())
+                drawCenteredText(c, "prime", w * 0.50f, h * 0.54f, w * 0.26f, Color.WHITE)
+                p.color = Color.WHITE; p.style = Paint.Style.STROKE; p.strokeWidth = w * 0.055f; p.strokeCap = Paint.Cap.ROUND
+                c.drawArc(RectF(w * 0.24f, h * 0.48f, w * 0.76f, h * 0.76f), 20f, 140f, false, p)
+                p.style = Paint.Style.FILL
+            }
+            "blutv" -> {
+                drawGradRect(c, bgRect, r, 0xFF0B2545.toInt(), 0xFF030B1A.toInt())
+                p.color = 0xFF00D2FF.toInt()
+                c.drawRoundRect(RectF(w * 0.20f, h * 0.66f, w * 0.80f, h * 0.72f), w * 0.03f, w * 0.03f, p)
+                drawCenteredText(c, "bluTV", w * 0.50f, h * 0.56f, w * 0.25f, Color.WHITE)
+            }
+            "exxen" -> {
+                drawGradRect(c, bgRect, r, 0xFFFFD100.toInt(), 0xFFE5A100.toInt())
+                drawCenteredText(c, "EXXEN", w * 0.50f, h * 0.60f, w * 0.23f, 0xFF111111.toInt())
+            }
+            "puhutv" -> {
+                drawGradRect(c, bgRect, r, 0xFF1E293B.toInt(), 0xFF0F172A.toInt())
+                drawCenteredText(c, "puhu", w * 0.50f, h * 0.52f, w * 0.26f, 0xFFF43F5E.toInt())
+                drawCenteredText(c, "tv", w * 0.50f, h * 0.76f, w * 0.22f, Color.WHITE)
+            }
+            "gain" -> {
+                drawGradRect(c, bgRect, r, 0xFFE11D48.toInt(), 0xFF9F1239.toInt())
+                drawCenteredText(c, "GAİN", w * 0.50f, h * 0.62f, w * 0.30f, Color.WHITE)
             }
             "chrome" -> {
                 drawGradRect(c, bgRect, r, 0xFFFFFFFF.toInt(), 0xFFE2E8F0.toInt())
@@ -100,58 +161,48 @@ object AppIcons {
                 p.color = 0xFFFFFBEB.toInt()
                 c.drawCircle(w * 0.35f, h * 0.34f, w * 0.09f, p)
                 val m1 = Path().apply {
-                    moveTo(w * 0.14f, h * 0.78f)
-                    lineTo(w * 0.42f, h * 0.44f)
-                    lineTo(w * 0.64f, h * 0.78f)
-                    close()
+                    moveTo(w * 0.14f, h * 0.78f); lineTo(w * 0.42f, h * 0.44f); lineTo(w * 0.64f, h * 0.78f); close()
                 }
                 c.drawPath(m1, p)
                 p.color = 0xFFFDE68A.toInt()
                 val m2 = Path().apply {
-                    moveTo(w * 0.46f, h * 0.78f)
-                    lineTo(w * 0.68f, h * 0.52f)
-                    lineTo(w * 0.88f, h * 0.78f)
-                    close()
+                    moveTo(w * 0.46f, h * 0.78f); lineTo(w * 0.68f, h * 0.52f); lineTo(w * 0.88f, h * 0.78f); close()
                 }
                 c.drawPath(m2, p)
             }
             "mirror" -> {
                 drawGradRect(c, bgRect, r, 0xFF06B6D4.toInt(), 0xFF3B82F6.toInt())
-                p.color = Color.WHITE
-                p.style = Paint.Style.STROKE
-                p.strokeWidth = w * 0.06f
+                p.color = Color.WHITE; p.style = Paint.Style.STROKE; p.strokeWidth = w * 0.06f
                 c.drawRoundRect(RectF(w * 0.22f, h * 0.20f, w * 0.78f, h * 0.64f), w * 0.08f, w * 0.08f, p)
                 p.style = Paint.Style.FILL
                 val tri = Path().apply {
-                    moveTo(w * 0.50f, h * 0.56f)
-                    lineTo(w * 0.34f, h * 0.78f)
-                    lineTo(w * 0.66f, h * 0.78f)
-                    close()
+                    moveTo(w * 0.50f, h * 0.56f); lineTo(w * 0.34f, h * 0.78f); lineTo(w * 0.66f, h * 0.78f); close()
                 }
                 c.drawPath(tri, p)
             }
             "kokpit" -> {
                 drawGradRect(c, bgRect, r, 0xFF10B981.toInt(), 0xFF047857.toInt())
-                p.color = Color.WHITE
-                p.style = Paint.Style.STROKE
-                p.strokeWidth = w * 0.07f
+                p.color = Color.WHITE; p.style = Paint.Style.STROKE; p.strokeWidth = w * 0.07f
                 c.drawArc(RectF(w * 0.20f, h * 0.22f, w * 0.80f, h * 0.82f), 150f, 240f, false, p)
                 p.style = Paint.Style.FILL
                 c.drawCircle(w * 0.50f, h * 0.56f, w * 0.08f, p)
-                p.strokeWidth = w * 0.06f
-                p.strokeCap = Paint.Cap.ROUND
+                p.strokeWidth = w * 0.06f; p.strokeCap = Paint.Cap.ROUND
                 c.drawLine(w * 0.50f, h * 0.56f, w * 0.68f, h * 0.38f, p)
+            }
+            "exit" -> {
+                drawGradRect(c, bgRect, r, 0xFFEF4444.toInt(), 0xFF991B1B.toInt())
+                p.color = Color.WHITE; p.style = Paint.Style.STROKE; p.strokeWidth = w * 0.08f; p.strokeCap = Paint.Cap.ROUND
+                c.drawArc(RectF(w * 0.26f, h * 0.28f, w * 0.74f, h * 0.76f), -50f, 280f, false, p)
+                c.drawLine(w * 0.50f, h * 0.18f, w * 0.50f, h * 0.48f, p)
+                p.style = Paint.Style.FILL
             }
             else -> { // settings
                 drawGradRect(c, bgRect, r, 0xFF64748B.toInt(), 0xFF1E293B.toInt())
-                p.color = Color.WHITE
-                p.style = Paint.Style.STROKE
-                p.strokeWidth = w * 0.11f
+                p.color = Color.WHITE; p.style = Paint.Style.STROKE; p.strokeWidth = w * 0.11f
                 c.drawCircle(w * 0.50f, h * 0.50f, w * 0.22f, p)
                 p.style = Paint.Style.FILL
                 for (i in 0 until 8) {
-                    c.save()
-                    c.rotate(i * 45f, w * 0.5f, h * 0.5f)
+                    c.save(); c.rotate(i * 45f, w * 0.5f, h * 0.5f)
                     c.drawRoundRect(RectF(w * 0.45f, h * 0.16f, w * 0.55f, h * 0.28f), w * 0.03f, w * 0.03f, p)
                     c.restore()
                 }
